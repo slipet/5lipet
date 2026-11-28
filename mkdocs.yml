@@ -253,6 +253,7 @@ nav:
   - Review: 
       - Review: "./review/review.md"
       - Error Prone: "./review/error_prone.md"
+      - Stuck Ideas: "./review/stuck.md"
   - Stat:
       - Leetcode: "./stat/leetcode.md"
       - Codeforces: "./stat/codeforces.md"
