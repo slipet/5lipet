@@ -48,7 +48,7 @@ $$|\{\text{全部都滿足}\}| = \text{總數} - |\{\text{存在一個不滿足}
 
 * 量詞取反的計數版: 直接數「全部都滿足」不好數，改數「至少一個不滿足」
 * 例: 背包求 $\ge k$ 的方案數 → $all - (< k)$
-    * [3685. 含上限元素的子序列和](https://leetcode.cn/problems/number-of-great-partitions/solutions/2032009/ni-xiang-si-wei-01-bei-bao-fang-an-shu-p-v47x/)
+    * [2518. 好分区的数目](https://leetcode.cn/problems/number-of-great-partitions/solutions/2032009/ni-xiang-si-wei-01-bei-bao-fang-an-shu-p-v47x/)
     * [3333. 找到初始输入字符串 II](https://leetcode.cn/problems/find-the-original-typed-string-ii/solutions/2966856/zheng-nan-ze-fan-qian-zhui-he-you-hua-dp-5mi9/)
 
 ### 逆否命題
