@@ -120,7 +120,7 @@
 
 * 背包求 $\ge k$ 不好算 → 用 $all - (< k)$ 間接得到
     * 例: [3685. 含上限元素的子序列和](https://leetcode.cn/problems/number-of-great-partitions/solutions/2032009/ni-xiang-si-wei-01-bei-bao-fang-an-shu-p-v47x/)、[3333. 找到初始输入字符串 II](https://leetcode.cn/problems/find-the-original-typed-string-ii/solutions/2966856/zheng-nan-ze-fan-qian-zhui-he-you-hua-dp-5mi9/)
-* 「對所有 x 都滿足」不好判斷 → 取反成「存在一個 x 不滿足」，找到一個反例就能否定: $\forall x,\ P(x) \iff \neg\, \exists x,\ \neg P(x)$
+* 「對所有 x 都滿足」不好判斷 → 取反成「存在一個 x 不滿足」，找到一個反例就能否定: $\forall x,\ P(x) \iff \neg\, \exists x,\ \neg P(x)$ → [Logic](../math/logic.md)
     * 量詞和條件要<span style="color:red">同時</span>翻: 「全班都及格」的否定是「有人不及格」，不是「全班都不及格」
     * 例: [4119. 有效整数中最少置位数目](https://leetcode.cn/problems/minimum-set-bits-in-a-valid-integer/)，對所有 x 都有 $y \,\&\, x \ne 0$ → y 不合法 $\iff$ 存在 x 使 $y \,\&\, x = 0$，即 $x \subseteq \complement_U y$ → y 合法 $\iff$「$\complement_U y$ 的子集中沒有任何 x」
 

@@ -316,6 +316,7 @@ nav:
     - GCD/LCM: "./math/GCD_LCM.md"
     - Jeep Problem: "./math/jeep.md"
     - Base Conversion: "./math/base_conversion.md"
+    - Logic: "./math/logic.md"
   - Conclusion:
     - Conclusion: "./conclusion/conclusion.md"
     - Circular Problem: "./conclusion/circular.md"
