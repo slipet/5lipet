@@ -355,6 +355,7 @@ nav:
         - S1: "./contest/leetcode/2026_S1.md"
         - S2: "./contest/leetcode/2026_S2.md"
         - S3: "./contest/leetcode/2026_S3.md"
+        - S4: "./contest/leetcode/2026_S4.md"
     - Atcoder:
       - 2026:
         - S1: "./contest/atcoder/2026_S1.md"
