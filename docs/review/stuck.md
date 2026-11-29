@@ -1,6 +1,6 @@
 # Stuck Ideas
 
-寫題目卡住時來這裡找想法。列出我常卡住、易錯的地方，每條只寫重點，更深入的說明連到對應的筆記。
+寫題目卡住時來這裡找想法。每條先記一個可以試的方向，再附題目或推導。審題和送出前的檢查放在 [Error Prone](error_prone.md)。
 
 ## 看數據範圍
 
@@ -128,6 +128,10 @@
 
 * 起點不固定 / 開頭有限制 → 反向定義，從結尾往前
     * 例: [4072. 一次删除后的最大交替子数组和](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/)、[329. 矩阵中的最长递增路径](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/)
+
+    ??? note "4072 的檢討"
+
+        一開始看到最大子陣列和就想到 Kadane，但子陣列的第一項必須是正號，當時因為這個限制，沒有往 DP 想。前後綴分解也能做，但邊界比較麻煩。結尾沒有這個限制，所以可以從結尾往前定義 DP。交替和也可以用狀態機 DP 表達。
 * 轉移想不到 → 先老實寫出暴力轉移，再拆式子優化
     * 例: [1937. 扣分后的最大得分](https://leetcode.cn/problems/maximum-number-of-points-with-cost/)
 * 狀態同時有兩個「至少」→ 改成「恰好」: [DP Conclusion](../dp/conclusion.md)「至多/恰好/至少」
@@ -136,6 +140,12 @@
     * 例: [Weekly 505 Q3](../contest/leetcode/2026_S2.md)
 * 推出 $f(i) = f(i-1) + f(i-3) + f(i-5) + \dots$ → 用 $f(i-2)$ 消掉後面那串
     * 例: [4073. Count Good Strings](https://leetcode.cn/problems/count-good-strings/)
+
+    ??? note "4073 的推導"
+
+        題目要把字串拆成若干個奇數長度的片段。枚舉最後一段的長度，用加法原理得到 $f(i) = f(i-1) + f(i-3) + f(i-5) + \dots$。
+
+        當時只想到把 $f(1), f(3), f(5)$ 列出來。把同一個轉移往前移兩格，可以得到 $f(i-2) = f(i-3) + f(i-5) + \dots$。因此 $f(i) = f(i-1) + f(i-2)$，接著可以用矩陣快速冪計算。
 * 「填 k 個數、和為 S」的方案數 → 放球問題: [Combination](../math/combination.md)「放球問題」
     * 例: [Weekly 512 Q3](../contest/leetcode/2026_S3.md)
 * 不知道要轉移幾次 → BFS 刷表，每個狀態只走一次
@@ -153,29 +163,3 @@
 * 想到一半發現會 TLE → 馬上換方向，不要賭數據
 * 不要被題單分類或熟悉的框架綁住
     * 例: [2071. 你可以安排的最多任务数目](https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/)(雙序列貪心題單，其實是二分答案)
-
-## 易錯
-
-### 審題
-
-* 先用範例把題意驗證一遍，再開始想做法
-* 特別注意這些字眼
-    * 「只能一次」: [Biweekly 187 Q4](../contest/leetcode/2026_S3.md)、[3440. 重新安排会议得到最多空余时间 II](../problems/leetcode/2025_S4.md)
-    * 「所有」vs「相鄰」: [Weekly 499 Q1](../contest/leetcode/2026_S2.md)
-    * 「下標」vs「距離」: [Weekly 499 Q4](../contest/leetcode/2026_S2.md)
-    * 值不一定是原陣列中的元素，可以組合出來: [Biweekly 188 Q2](../contest/leetcode/2026_S3.md)
-
-### 實作
-
-* 取模 → 直接用 AtCoder Library 的 modint，不要手動取模: [ABC 468 E](../contest/atcoder/2026_S3.md)
-* 讀入時判斷不合法也不能中途 return，要把輸入讀完: [CF](../problems/codeforces/codeforces.md)
-* 二分找不到會回傳 `end()`: [Weekly 494 Q2](../contest/leetcode/2026_S1.md)
-* 交互題注意輸出格式: [ABC 466 C](../contest/atcoder/2026_S3.md)
-* 有兩種寫法時盡量寫 BFS，DFS 可能爆 stack: [ABC 450 C](../contest/atcoder/2026_S1.md)
-
-### 邊界
-
-* 取絕對值後，上下界要交換: [ABC 449 D](../contest/atcoder/2026_S1.md)
-* 長度可能變成 0 或負數，要取 max: [3614. 用特殊操作处理字符串 II](../problems/leetcode/2025_S4.md)
-* 快溢出的情況要想清楚: [Weekly 492 Q2](../contest/leetcode/2026_S1.md)
-* 猜到結論後先檢查邊界再送出: [Weekly 506 Q3](../contest/leetcode/2026_S2.md)

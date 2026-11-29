@@ -1,7 +1,15 @@
 # Error Prone
 
-這裡放我常錯的觀念
+讀題時和送出前可以回來確認這些容易漏掉的條件。解題卡住時可以翻 [Stuck Ideas](stuck.md)。
 
+## 審題
+
+* 先用範例把題意驗證一遍，再開始想做法
+* 特別注意這些字眼
+    * 「只能一次」: [Biweekly 187 Q4](../contest/leetcode/2026_S3.md)、[3440. 重新安排会议得到最多空余时间 II](../problems/leetcode/2025_S4.md)
+    * 「所有」vs「相鄰」: [Weekly 499 Q1](../contest/leetcode/2026_S2.md)
+    * 「下標」vs「距離」: [Weekly 499 Q4](../contest/leetcode/2026_S2.md)
+    * 值不一定是原陣列中的元素，可以組合出來: [Biweekly 188 Q2](../contest/leetcode/2026_S3.md)
 
 ## 構造測資
 
@@ -15,49 +23,17 @@
 
 [Weekly Contest 530 Q3 檢討](../contest/leetcode/2026_S4.md#weekly-contest-530)
 
-## 前後綴分解
+## 實作
 
-## DP 順序/方向
+* 取模 → 直接用 AtCoder Library 的 modint，不要手動取模: [ABC 468 E](../contest/atcoder/2026_S3.md)
+* 讀入時判斷不合法也不能中途 return，要把輸入讀完: [CF](../problems/codeforces/codeforces.md)
+* 二分找不到會回傳 `end()`: [Weekly 494 Q2](../contest/leetcode/2026_S1.md)
+* 交互題注意輸出格式: [ABC 466 C](../contest/atcoder/2026_S3.md)
+* 有兩種寫法時盡量寫 BFS，DFS 可能爆 stack: [ABC 450 C](../contest/atcoder/2026_S1.md)
 
-通常會以順序的方向思考 DP 但是如果多個起點會導致較難做思考/計算的話，要嘗試反向的方式定義/思考問題
+## 邊界
 
----
-* [4072. 一次删除后的最大交替子数组和](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/)
-  
-  這題雖然可以使用前後綴分解但是邊界條件在處理上有點麻煩。這題一開始看到最大子數組和先聯想到kadane 但是因為subarray 的開始位置有限制導致(必須為 +)我沒有往DP思考。
-
-  但是可以發現subarray的結尾位置是沒有限制的，所以可以用反向的處理順序做DP。
-
-  
-
-    <details> <summary>hidden</summary>
-    另外這題用交替合應該要想到狀態機DP
-    </details>
----
-
-## 解法簡單，但是起頭/過程推導卡住的題目
-
----
-* [4073. Count Good Strings](https://leetcode.cn/problems/count-good-strings/description/)
-
-
-    a. 釐清題意
-    題目要求將字串拆分，最終可以拆成若干奇數字串
-
-    b. 先找出DP規律，枚舉最後一段奇數字串可以透過加法原理將方案數加起來
-    $f(i) = f(i - 1) + f(i - 3) + f(i - 5) ....$
-
-
-    <details> <summary>hidden</summary>
-    c. 優化
-
-    這是最難想到的
-    我只有想到聯想到f(1) f(3) f(5)
-    $f(i - 2) = f(i - 3) + f(i - 5) ....$
-        
-    用 $f(i - 2)$ 替換 $f(i - 3) + f(i - 5) ....$ 可以得到 $f(i) = f(i - 1) + f(i - 2)$
-
-    d. 用矩陣快速冪計算fib
-    </details>
-
----
+* 取絕對值後，上下界要交換: [ABC 449 D](../contest/atcoder/2026_S1.md)
+* 長度可能變成 0 或負數，要取 max: [3614. 用特殊操作处理字符串 II](../problems/leetcode/2025_S4.md)
+* 快溢出的情況要想清楚: [Weekly 492 Q2](../contest/leetcode/2026_S1.md)
+* 猜到結論後先檢查邊界再送出: [Weekly 506 Q3](../contest/leetcode/2026_S2.md)
