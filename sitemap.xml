@@ -109,6 +109,12 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/contest/leetcode/2026_S3/"/>
     </url>
     <url>
+        <loc>https://localhost:8000/contest/leetcode/2026_S4/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/contest/leetcode/2026_S4/"/>
+    </url>
+    <url>
         <loc>https://localhost:8000/contest/vp/leetcode/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
