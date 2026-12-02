@@ -64,6 +64,10 @@
 
 ## 題目關鍵字
 
+### 「整除」
+
+* 先對除數取模，用餘數做運算。 · [Biweekly 193 Q3](../contest/leetcode/2026_S4.md#biweekly-contest-193)
+
 ### 「最少移除 / 最少操作」
 
 * 反過來找最多保留 · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
