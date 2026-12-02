@@ -66,7 +66,7 @@
 
 ### 「整除」
 
-* 先對除數取模，用餘數做運算。 · [Biweekly 193 Q3](../contest/leetcode/2026_S4.md#biweekly-contest-193)
+* 先對除數取模，用餘數做運算。 · [Biweekly 193 Q3（VP）](../contest/leetcode/2026_S4.md#biweekly-contest-193-vp)
 
 ### 「最少移除 / 最少操作」
 
