@@ -40,9 +40,12 @@
     <details> <summary>hidden</summary>
     另外這題用交替合應該要想到狀態機DP
     </details>
+
+另一個例題是 [329. 矩阵中的最长递增路径](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/)。
+
 ---
 
-## 解法簡單，但是起頭/過程推導卡住的題目 { #odd-length-recurrence }
+## 奇數長度分段的遞迴 { #odd-length-recurrence }
 
 ---
 * [4073. Count Good Strings](https://leetcode.cn/problems/count-good-strings/description/)
@@ -85,16 +88,12 @@
 * **先分清狀態的意義。** Weekly 530 Q3 中，「最後一面是不是數位看板」和「數位額度有沒有用掉」是兩件事。接上普通看板後，下一面要檢查的距離會改變，額度仍然已用完。 [Weekly 530 Q3](../contest/leetcode/2026_S4.md#weekly-contest-530)
 * **先用原始下標寫清轉移，再做位移。** Weekly 505 Q3 可以先定義 $f(i,j)$ 是前 $j$ 個元素選恰好 $i$ 段的最大值，寫清楚上一段接在哪裡、切點的合法閉區間是什麼，最後才換成實作用的下標。這樣可以逐項核對 DP 和前綴和的索引。 [Weekly 505 Q3](../contest/leetcode/2026_S2.md#weekly-contest-505)
 
-* 起點不固定 / 開頭有限制 → 反向定義，從結尾往前
-    * 例: [4072. 一次删除后的最大交替子数组和](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/)、[329. 矩阵中的最长递增路径](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/)
 * 轉移想不到 → 先老實寫出暴力轉移，再拆式子優化
     * 例: [1937. 扣分后的最大得分](https://leetcode.cn/problems/maximum-number-of-points-with-cost/)
 * 狀態同時有兩個「至少」→ 改成「恰好」: [DP Conclusion](../dp/conclusion.md)「至多/恰好/至少」
     * 例: [Weekly 505 Q3](../contest/leetcode/2026_S2.md)
 * 轉移要取區間最大值 → 先想單調佇列，不要直接上線段樹
     * 例: [Weekly 505 Q3](../contest/leetcode/2026_S2.md)
-* 推出 $f(i) = f(i-1) + f(i-3) + f(i-5) + \dots$ → 用 $f(i-2)$ 消掉後面那串
-    * 例: [4073. Count Good Strings](https://leetcode.cn/problems/count-good-strings/)
 * 「填 k 個數、和為 S」的方案數 → 放球問題: [Combination](../math/combination.md)「放球問題」
     * 例: [Weekly 512 Q3](../contest/leetcode/2026_S3.md)
 * 不知道要轉移幾次 → BFS 刷表，每個狀態只走一次

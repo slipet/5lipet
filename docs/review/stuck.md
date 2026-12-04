@@ -68,9 +68,9 @@
 
 * 先對除數取模，用餘數做運算。 · [Biweekly 193 Q3（VP）](../contest/leetcode/2026_S4.md#biweekly-contest-193-vp)
 
-### 「最少移除 / 最少操作」
+### 「最少移除元素」
 
-* 反過來找最多保留 · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
+* 改算最多能保留多少 · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
 
 ### 「AND 為 0 / 沒有共同 bit」
 
@@ -117,4 +117,4 @@
 
 ### 「填 $k$ 個數且總和為 $S$」
 
-* 先看能否轉成放球問題。 · [例題與限制](error_prone.md#dp-transitions)
+* 先看能否轉成放球問題。 · [放球問題](../math/combination.md#_3)
