@@ -4,6 +4,7 @@
 
 ## 數據範圍
 
+* 估算最壞情況時，若迴圈超過 $10^8$ 輪，要留意仍有 TLE 的可能。
 * $n \le 20$ → 狀壓、枚舉子集，但 $O(3^n)$ 可能 TLE
 * $n \le 40$ → 折半枚舉 [Meet in the middle](../search/meet_in_middle.md) · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
 * 值域 $\le 2^{20}$ 且和 bit 有關 → [SOS DP](../dp/sos_dp.md)
