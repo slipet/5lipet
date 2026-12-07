@@ -44,6 +44,18 @@
 * 多源 BFS 要大的先擴散 → 先排序 · [Weekly 498 Q3](../contest/leetcode/2026_S2.md)
 * 走邊有額外代價 → 在選邊時判斷就好 · [Weekly 512 Q4](../contest/leetcode/2026_S3.md)
 
+#### 最短路徑｜普通 BFS 的反例
+
+```mermaid
+flowchart LR
+    A((A)) -->|5| C((C))
+    A -->|1| B((B))
+    B -->|1| C
+```
+
+* **普通 BFS** 先找到 `A → C`，走 1 步，費用為 **5**。
+* **Dijkstra** 找到 `A → B → C`，走 2 步，最小總費用為 **2**。
+
 ### 網格
 
 * 對角線、反對角線、奇偶交錯: [Conclusion](../conclusion/conclusion.md)「Grid/網格圖」
