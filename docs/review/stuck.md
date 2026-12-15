@@ -9,7 +9,7 @@
 * $n \le 40$ → 折半枚舉 [Meet in the middle](../search/meet_in_middle.md) · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
 * 值域 $\le 2^{20}$ 且和 bit 有關 → [SOS DP](../dp/sos_dp.md)
 * 元素值很小(如 $\le 6$) → 用質因數的次數當狀態 · [Weekly 490 Q4](../contest/leetcode/2026_S1.md)
-* 算出 $O(n^3)$ 先別放棄，把常數算清楚 · [ABC 461 D](../contest/atcoder/2026_S2.md)
+* 枚舉看起來會超時 → 代入最大 $n$，算合法組合數和每組的工作量。 · [ABC 461 D](../contest/atcoder/2026_S2.md#atcoder-beginner-contest-461) · [Weekly 490 Q4](../contest/leetcode/2026_S1.md#weekly-contest-490)
 
 ## 題型與結構
 
@@ -18,9 +18,12 @@
 * 枚舉右維護左，用前綴和找左端點 · [Weekly 513 Q4](../contest/leetcode/2026_S3.md)
 * 固定右端點，找最遠的合法左端點 · [ABC 444 E](https://atcoder.jp/contests/abc444/tasks/abc444_e)
 
+* 固定右端點，每個不同值只貢獻一次 → 同值上次出現在 $p$，這次只更新 $p<l\le r$ 的左端點。 · [Weekly 472 Q4](../contest/leetcode/2025_S4.md#weekly-contest-472)
+* 區間權重含左端點 → 試拆成 $i-l+1=(i+1)-l$，分別維護兩項。 · [Weekly 530 Q4](../contest/leetcode/2026_S4.md#weekly-contest-530)
+
 ### 枚舉中點 / 切點
 
-* 固定切點，分別統計左右兩側，再合併貢獻 → [前後綴分解](error_prone.md#prefix-suffix)
+* 固定切點後，左右只靠一個值配對 → 各自按值分組，把同組數量相乘。 · [Biweekly 194 Q3／Q4（VP）](../contest/leetcode/2026_S4.md#biweekly-contest-194-vp)
 
 ### 子序列
 
@@ -44,17 +47,7 @@
 * 多源 BFS 要大的先擴散 → 先排序 · [Weekly 498 Q3](../contest/leetcode/2026_S2.md)
 * 走邊有額外代價 → 在選邊時判斷就好 · [Weekly 512 Q4](../contest/leetcode/2026_S3.md)
 
-#### 最短路徑｜普通 BFS 的反例
-
-```mermaid
-flowchart LR
-    A((A)) -->|5| C((C))
-    A -->|1| B((B))
-    B -->|1| C
-```
-
-* **普通 BFS** 先找到 `A → C`，走 1 步，費用為 **5**。
-* **Dijkstra** 找到 `A → B → C`，走 2 步，最小總費用為 **2**。
+* 最少步數、每步等價 → BFS。最小費用、邊權非負且不全相同 → 可用 Dijkstra。 · [手推反例](error_prone.md#weighted-path)
 
 ### 網格
 
@@ -67,13 +60,15 @@ flowchart LR
 
 ### DP
 
-* **開頭有限制、結尾較自由** → 從結尾往前定義。 · [反向 DP](error_prone.md#dp-direction)
-* **轉移要取滑動區間的最大值** → 試用單調佇列維護。 · [轉移例題](error_prone.md#dp-transitions)
-* **兩個「至少」** → 先用「恰好」定義狀態。 · [轉移例題](error_prone.md#dp-transitions)
-* **分段長度只允許奇數** → 把遞迴往前移兩格，檢查能否消去重疊項。 · [4073 推導](error_prone.md#odd-length-recurrence)
-* **背包計數求至少 $k$** → 用總方案數扣掉小於 $k$ 的方案。 · [正難則反](error_prone.md#complement-counting)
-* **每次轉移代價相同，要求最少次數** → 用 BFS 按步數擴展狀態。 · [轉移例題](error_prone.md#dp-transitions)
-* **劃分時只能併到前一段或後一段** → 分類討論能否貪心。 · [轉移例題](error_prone.md#dp-transitions)
+* 轉移想不到 → 先寫暴力轉移，再拆式子優化。 · [1937. 扣分后的最大得分](https://leetcode.cn/problems/maximum-number-of-points-with-cost/)
+
+* **開頭有限制、結尾較自由** → 從結尾往前定義。 · [4072. 一次删除后的最大交替子数组和](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/) · [329. 矩阵中的最长递增路径](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/)
+* **轉移要取滑動區間的最大值** → 試用單調佇列維護。 · [Weekly 505 Q3](../contest/leetcode/2026_S2.md)
+* **兩個「至少」** → 先用「恰好」定義狀態。 · [DP Conclusion](../dp/conclusion.md) · [Weekly 505 Q3](../contest/leetcode/2026_S2.md)
+* **分段長度只允許奇數** → 把遞迴往前移兩格，檢查能否消去重疊項。 · [4073. Count Good Strings](https://leetcode.cn/problems/count-good-strings/description/)
+* **背包計數求至少 $k$** → 用總方案數扣掉小於 $k$ 的方案。 · [2518. 好分区的数目](https://leetcode.cn/problems/number-of-great-partitions/solutions/2032009/ni-xiang-si-wei-01-bei-bao-fang-an-shu-p-v47x/) · [3333. 找到初始输入字符串 II](https://leetcode.cn/problems/find-the-original-typed-string-ii/solutions/2966856/zheng-nan-ze-fan-qian-zhui-he-you-hua-dp-5mi9/)
+* **每次轉移代價相同，要求最少次數** → 用 BFS 按步數擴展狀態。 · [ABC 443 F](../problems/atcoder/2026_S2.md)
+* **劃分時只能併到前一段或後一段** → 分類討論能否貪心。 · [Biweekly 186 Q3](../contest/leetcode/2026_S3.md)
 
 ## 題目關鍵字
 
@@ -105,7 +100,6 @@ flowchart LR
 ### 「個數相等的子區間」
 
 * 一種看成 +1、一種看成 -1，找前綴和相同的位置 · [Weekly 497 Q3](../contest/leetcode/2026_S2.md)、[Weekly 471 Q3](../contest/leetcode/2025_S4.md)
-* 有重複元素 → 只讓第一次出現的元素貢獻 · [Weekly 472 Q4](../contest/leetcode/2025_S4.md)
 
 ### 「中位數」
 
@@ -126,8 +120,8 @@ flowchart LR
 
 ### 「對所有 $x$ 都成立」
 
-* 改查是否存在反例。 · [量詞取反](error_prone.md#quantifier-negation)
+* 改找一個不成立的 $x$，量詞和條件一起取反。 · [Logic](../math/logic.md) · [4119. 有效整数中最少置位数目](https://leetcode.cn/problems/minimum-set-bits-in-a-valid-integer/)
 
 ### 「填 $k$ 個數且總和為 $S$」
 
-* 先看能否轉成放球問題。 · [放球問題](../math/combination.md#_3)
+* 先看能否轉成放球問題。 · [Weekly 512 Q3](../contest/leetcode/2026_S3.md) · [放球問題](../math/combination.md#_3)
