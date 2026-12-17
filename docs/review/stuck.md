@@ -89,6 +89,24 @@
 * 把 XOR 看成不進位的加法，先想一般加法會怎麼做 · [Weekly 494 Q3](../contest/leetcode/2026_S1.md)
 * 最大 XOR → 0/1 Trie、試填法: [Conclusion](../conclusion/conclusion.md)「子陣列最大 XOR sum」
 
+### 「第 k 個 / 恰好 k 個」
+
+**第 $k$ 個 → 從排名轉換成計數**
+
+* 第 $k$ 個目標元素之前，恰好有 $k-1$ 個目標元素。
+* 若直接計數困難，可以嘗試交換計數方向。 · [LC 3911](../contest/leetcode/2026_S4.md#biweekly-contest-181-vp)
+    * 第 $k$ 個剩餘元素之前，有多少個被刪除的元素？
+    * 反過來，第 $i$ 個被刪除的元素之前，有多少個剩餘元素？
+
+**恰好 $k$ 個 → 轉換成至少 / 至多**
+
+$
+\begin{aligned}
+\text{恰好}(k)&=\text{至少}(k)-\text{至少}(k+1)\\
+&=\text{至多}(k)-\text{至多}(k-1)
+\end{aligned}
+$
+
 ### 「第 k 小 / 字典序最小 / 按位最小」
 
 * 試填法: 由高位往低位，先試 0 再檢查剩下是否合法 → [試填法](../greedy/bitmask.md) · [Weekly 486 Q4、Weekly 491 Q3](../contest/leetcode/2026_S1.md)
