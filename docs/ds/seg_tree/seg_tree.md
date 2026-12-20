@@ -86,6 +86,32 @@ class SegmentTree {
         return merge_val(l_res, r_res);
     }
 
+    int find_first(int node, int l, int r, int ql, int qr, const T& target) const {
+        if (r < ql || l > qr || tree[node] < target) {
+            return qr + 1;
+        }
+        if (l == r) return l;
+        int m = (l + r) / 2;
+        int i = find_first(node * 2, l, m, ql, qr, target);
+        if (i > qr) {
+            i = find_first(node * 2 + 1, m + 1, r, ql, qr, target);
+        }
+        return i;
+    }
+
+    int find_last(int node, int l, int r, int ql, int qr, const T& target) const {
+        if (r < ql || l > qr || tree[node] < target) {
+            return ql - 1;
+        }
+        if (l == r) return l;
+        int m = (l + r) / 2;
+        int i = find_last(node * 2 + 1, m + 1, r, ql, qr, target);
+        if (i < ql) {
+            i = find_last(node * 2, l, m, ql, qr, target);
+        }
+        return i;
+    }
+
 public:
     // 线段树维护一个长为 n 的数组（下标从 0 到 n-1），元素初始值为 init_val
     SegmentTree(int n, T init_val) : SegmentTree(vector<T>(n, init_val)) {}
@@ -105,6 +131,16 @@ public:
     // 时间复杂度 O(log n)
     T query(int ql, int qr) const {
         return query(1, 0, n - 1, ql, qr);
+    }
+
+    // 限區間最大值。找 [ql, qr] 內第一個 a[i] >= target 的下標，找不到回傳 qr + 1
+    int find_first(int ql, int qr, const T& target) const {
+        return find_first(1, 0, n - 1, ql, qr, target);
+    }
+
+    // 限區間最大值。找 [ql, qr] 內最後一個 a[i] >= target 的下標，找不到回傳 ql - 1
+    int find_last(int ql, int qr, const T& target) const {
+        return find_last(1, 0, n - 1, ql, qr, target);
     }
 
     // 获取 a[i] 的值
@@ -568,5 +604,32 @@ public:
 * [3525. 求出数组的 X 值 II](https://leetcode.cn/problems/find-x-value-of-array-ii/description/) 類似思想，維護區間資訊
 
 ## 線段樹二分
+
+上方的 `SegmentTree<T>` 使用 `max` 合併節點。在閉區間 `[ql, qr]` 內找滿足 `a[j] >= target` 的位置時，若區間最大值小於 `target`，整段都可以跳過。最大值等於 `target` 時仍可能有解。
+
+| 想找的位置 | 呼叫方式 | 優先搜尋 | 找不到時 |
+| --- | --- | --- | --- |
+| 最小下標 | `find_first(ql, qr, target)` | 左子樹 | `qr + 1` |
+| 最大下標 | `find_last(ql, qr, target)` | 右子樹 | `ql - 1` |
+
+優先搜尋的子樹找不到答案時，才查另一側。每次查詢花費 $O(\log n)$。若改用其他合併方式，需重新確認剪枝條件。
+
+### 從 i 往兩側找最近的位置
+
+**往左找最近的點，取左側最大的下標。往右找最近的點，取右側最小的下標。**
+
+以 LC 4151 為例，限制在開區間 `(L, R)` 內搜尋，兩側都包含 `i`。
+
+```cpp
+vector<int> a = {8, 6, 2, 7, 9};
+SegmentTree<int> t(a);
+int L = -1, R = 5, i = 2, y = 6;
+int l = t.find_last(L + 1, i, y);   // 1，找不到回傳 L
+int r = t.find_first(i, R - 1, y);  // 3，找不到回傳 R
+```
+
+此時 `(l, r)` 只剩下 `[2]`。若改成 `y = 2`，兩側都會找到 `i` 本身。若題目要求嚴格在左側或右側，查詢範圍分別改成 `[L + 1, i - 1]` 和 `[i + 1, R - 1]`。
+
+### 相關題目
 
 [3479. Fruits Into Baskets III](https://leetcode.cn/problems/fruits-into-baskets-iii/description/)
