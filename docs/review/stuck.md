@@ -20,6 +20,7 @@
 
 * 固定右端點，每個不同值只貢獻一次 → 同值上次出現在 $p$，這次只更新 $p<l\le r$ 的左端點。 · [Weekly 472 Q4](../contest/leetcode/2025_S4.md#weekly-contest-472)
 * 區間權重含左端點 → 試拆成 $i-l+1=(i+1)-l$，分別維護兩項。 · [Weekly 530 Q4](../contest/leetcode/2026_S4.md#weekly-contest-530)
+* 對每個位置 `i`，找左右最近滿足 `a[j] >= x` 的位置，且門檻 `x` 可隨查詢改變 → 維護區間最大值，做[線段樹二分](../ds/seg_tree/seg_tree.md#線段樹二分)。往左用 `find_last(0, i-1, x)`，往右用 `find_first(i+1, n-1, x)`，找不到分別回傳 `-1`、`n`。
 
 ### 枚舉中點 / 切點
 
