@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+<rect width="720" height="340" rx="16" fill="#1c2028"/>
+<path d="M62 257V66L308 151V257Z" fill="#263f54" stroke="#83cafa" stroke-width="4" stroke-linejoin="round"/>
+<rect x="377" y="175" width="70" height="82" rx="4" fill="#513d27" stroke="#ffbf6b" stroke-width="4"/>
+<rect x="585" y="34" width="70" height="223" rx="4" fill="#22453f" stroke="#6ee1c0" stroke-width="4"/>
+<g font-family="DejaVu Sans" font-size="32" font-weight="bold" text-anchor="middle">
+<text x="308" y="303" fill="#83cafa">L</text>
+<text x="412" y="303" fill="#ffbf6b">j</text>
+<text x="620" y="303" fill="#6ee1c0">i</text>
+</g></svg>
