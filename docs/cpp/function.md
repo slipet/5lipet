@@ -117,13 +117,7 @@ for (auto token : s | views::split(' ')) {
 }
 ```
 
-* 切「任意空白」（space / tab / newline）
-
-```cpp
-for (auto token : s | views::split_if(isspace)) {
-    ...
-}
-```
+若要同時處理空格、Tab 和換行，見下方 [sstream](#sstream)。
 
 ### sstream
 
@@ -141,6 +135,43 @@ int main()
     s1.clear();
 }
 ```
+
+#### 依空白切割
+
+`>>` 會自動跳過開頭和連續的空白字元（空格、Tab、換行）。
+
+```cpp
+istringstream ss(q);
+string token;
+vector<string> tokens;
+while (ss >> token) {
+    tokens.push_back(token);
+}
+```
+
+#### 直接讀取不同型別
+
+格式固定時，直接讀成 `string`、`int`、`char`，省去 `stoi`。
+
+```cpp
+for (const auto& q : queries) {
+    istringstream ss(q);
+    string op;
+    int u;
+    ss >> op >> u;
+    if (op == "update") {
+        char c;
+        ss >> c; // "update 12 b" → u = 12, c = 'b'
+    } else {
+        int v;
+        ss >> v; // "query 12 3" → u = 12, v = 3
+    }
+}
+```
+
+#### 指定分隔符號
+
+用 `getline(ss, s, '/')` 切割路徑，連續的 `/` 會產生空字串。
 
 ```cpp
 stringstream ss(path);
