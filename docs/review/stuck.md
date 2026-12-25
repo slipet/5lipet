@@ -59,6 +59,13 @@
 * 修改子樹 → DFS 時間戳: [Conclusion](../conclusion/conclusion.md)「區間修改子樹」
 * 換根: 往 child 算時，先扣掉 child 本身的貢獻 · [Weekly 479 Q4](../contest/leetcode/2025_S4.md)
 
+### 區間修改、單點查詢
+
+* 看到區間修改，先確認查詢需要什麼。只查某個位置累積了哪些修改 → **差分 + BIT**，把區間修改轉成兩次單點修改，查詢時取差分的前綴。
+* 閉區間 `[l, r]` 從 `l` 開始生效，在 `r + 1` 取消。區間加分別加上 `x`、`-x`，區間 XOR 則兩處都 XOR `x`。若 `r` 已是最後一格，省略第二次修改。
+* 手推：對 `[2, 4]` XOR `x`，在 2、5 各 XOR 一次。查到 4 時累積量為 `x`，查到 5 時變成 `x ^ x = 0`。
+* 修改樹上一點會影響整棵子樹的前綴 XOR → DFS 序轉成區間，原本的樹上前綴 XOR 再 XOR 該位置的 BIT 前綴查詢結果。
+
 ### DP
 
 * 轉移想不到 → 先寫暴力轉移，再拆式子優化。 · [1937. 扣分后的最大得分](https://leetcode.cn/problems/maximum-number-of-points-with-cost/)
