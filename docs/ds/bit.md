@@ -334,13 +334,6 @@ int hi_bit = 1 << (bit_width(V) - 1);
 
 建樹時假設 `n > 0`，離散化版本的 `sorted` 非空。
 
-```cpp
-explicit OrderStatisticBIT(const vector<int>& sorted)
-    : sorted(sorted),
-      hi_bit(1 << (bit_width(sorted.size()) - 1)),
-      cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
-```
-
 建樹前，先把所有可能插入的值排序、去重，存入 `sorted`。BIT 持有它的參考，使用期間請保留這個陣列，並維持內容不變。
 
 ??? example "C++20 / C++23 · OrderStatisticBIT 完整模板"
