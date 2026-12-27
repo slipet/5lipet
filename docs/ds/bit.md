@@ -56,13 +56,13 @@ $$
     template<typename T>
     class FenwickTree {
         vector<T> tree;
-        int n, high_bit;
+        const int high_bit;
     public:
-        explicit FenwickTree(int n) : tree(n + 1), n(n),
+        explicit FenwickTree(int n) : tree(n + 1),
             high_bit(bit_floor((unsigned)n)) {}
 
         void update(int i, T val) {
-            for (; i <= n; i += i & -i) tree[i] += val;
+            for (; i < tree.size(); i += i & -i) tree[i] += val;
         }
 
         T pre(int i) const {
@@ -80,7 +80,7 @@ $$
             int i = 0;
             for (int b = high_bit; b; b >>= 1) {
                 int nxt = i | b;
-                if (nxt <= n && tree[nxt] < k) {
+                if (nxt < tree.size() && tree[nxt] < k) {
                     k -= tree[nxt];
                     i = nxt;
                 }
@@ -174,18 +174,17 @@ $$
     template<typename T>
     class RangeFenwickTree {
         vector<T> f, g;
-        int n;
 
         void add(int i, T val) {
             T iv = i * val; // 固定原始差分位置
-            for (; i <= n; i += i & -i) {
+            for (; i < f.size(); i += i & -i) {
                 f[i] += val;
                 g[i] += iv;
             }
         }
 
     public:
-        explicit RangeFenwickTree(int n) : f(n + 1), g(n + 1), n(n) {}
+        explicit RangeFenwickTree(int n) : f(n + 1), g(n + 1) {}
 
         void update(int l, int r, T val) {
             add(l, val);
@@ -265,7 +264,7 @@ int kth(T k) const {
     int i = 0;
     for (int b = high_bit; b; b >>= 1) {
         int nxt = i | b;
-        if (nxt <= n && tree[nxt] < k) {
+        if (nxt < tree.size() && tree[nxt] < k) {
             k -= tree[nxt];
             i = nxt;
         }
@@ -325,7 +324,7 @@ int kth(T k) const {
             long long s = 0;
             for (int b = bit_floor((unsigned)xs.size()); b; b >>= 1) {
                 int nxt = i + b;
-                if (nxt < (int)cnt.size() && cnt[nxt] < k) {
+                if (nxt < cnt.size() && cnt[nxt] < k) {
                     k -= cnt[nxt];
                     s += sum[nxt];
                     i = nxt;
@@ -346,7 +345,7 @@ int kth(T k) const {
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
         void update(int x, int delta) {
             int i = lower_bound(xs.begin(), xs.end(), x) - xs.begin() + 1;
-            for (; i < (int)cnt.size(); i += i & -i) {
+            for (; i < cnt.size(); i += i & -i) {
                 cnt[i] += delta;
                 sum[i] += 1LL * delta * x;
             }
