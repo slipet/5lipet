@@ -2,13 +2,15 @@
 
 ## 1. 操作速查表
 
-| 修改 | 查詢 | 維護資訊 | 模板 |
-| --- | --- | --- | --- |
-| 單點加 | 區間和 | $a_i$ | [FenwickTree](#bit-basic) |
-| 區間加 | 單點值 | $d_i=a_i-a_{i-1}$ | [差分 + FenwickTree](#bit-diff) |
-| 區間加 | 區間和 | $d_i$ 和 $i\cdot d_i$ | [RangeFenwickTree](#bit-range) |
-| 插入、刪除 | 第 k 小的下標 | 出現次數 | [FenwickTree::kth](#bit-kth) |
-| 插入、刪除 | 第 k 小的原值、前 k 小的和 | 次數和數值總和 | [OrderStatisticBIT](#bit-kth-code) |
+| 操作 | 維護資訊 | 初始化 |
+| --- | --- | --- |
+| [單點加、區間和](#bit-basic) | $a_i$ | `FenwickTree<ll> t(n);` |
+| [區間加、單點值](#bit-diff) | $d_i=a_i-a_{i-1}$ | `FenwickTree<ll> t(n + 1);` |
+| [區間加、區間和](#bit-range) | $d_i$ 和 $i\cdot d_i$ | `RangeFenwickTree<ll> t(n + 1);` |
+| [值域統計、第 k 小的下標](#bit-kth) | 出現次數 | `FenwickTree<int> t(V);` |
+| [第 k 小的原值、前 k 小的和](#bit-kth-code) | 次數和數值總和 | `OrderStatisticBIT t(sorted);` |
+
+表中 `ll` 為 `long long`，`n` 為原陣列長度，`V` 為值域大小，`sorted` 為排序去重後的原值陣列。詳見[初始化與下標轉換](#bit-index)。
 
 設 BIT 長度為 $n$，單次操作 $O(\log n)$，空間 $O(n)$。模板使用 C++20、`using namespace std;`，BIT 下標從 1 開始，區間為閉區間 $[l,r]$。
 
@@ -44,6 +46,26 @@ $$
 * 查詢時，每次移除最低位的 1，也可以寫成 `i &= i - 1`。因為 $13=(1101)_2=8+4+1$，依序取 $[13,13]$、$[9,12]$、$[1,8]$，剛好拼成 $[1,13]$。
 * 修改時，更新所有包含 5 的關鍵區間，依序為 $[5,5]$、$[5,6]$、$[1,8]$、$[1,16]$。
 
+### 初始化與下標轉換 {#bit-index}
+
+建構子接收的大小等於 **BIT 最大有效下標**。模板內部已預留第 0 格，差分另外多開一格存放 `r + 1`。
+
+| 用途 | 原始範圍 | BIT 有效下標 | 傳入大小 |
+| --- | --- | --- | --- |
+| 一般陣列 | `[0, n-1]` | `[1, n]` | `n` |
+| 一般陣列 | `[1, n]` | `[1, n]` | `n` |
+| 值域統計 | `[0, mx]` | `[1, mx+1]` | `mx + 1` |
+| 值域統計 | `[1, mx]` | `[1, mx]` | `mx` |
+| 離散化 | `sorted` 中的原值 | `[1, V]` | `V = sorted.size()` |
+| 差分 | `[1, n]` | `[1, n+1]` | `n + 1` |
+
+原陣列使用 0-based 時，先確定右端點是否包含在內。
+
+```cpp
+t.query(l + 1, r + 1); // [l, r]，最後一項是 r
+t.query(l + 1, r);     // [l, r)，最後一項是 r - 1
+```
+
 ## 3. 單點修改、區間查詢 {#bit-basic}
 
 令 $S_i=\sum_{j=1}^i a_j$，則 $sum(l,r)=S_r-S_{l-1}$。
@@ -75,7 +97,7 @@ $$
             return l > r ? T{} : pre(r) - pre(l - 1);
         }
 
-        // 頻率非負、k >= 1。找不到回傳 n + 1。
+        // 回傳第 k 小的 BIT 下標 i + 1。頻率非負、k >= 1，找不到回傳 n + 1。
         int kth(T k) const {
             int i = 0;
             for (int b = hi_bit; b; b >>= 1) {
@@ -99,8 +121,6 @@ FenwickTree<long long> t(n);
 t.update(bit_idx(i), val);
 auto s = t.query(bit_idx(l), bit_idx(r));
 ```
-
-若值域是 $[0,mx]$，開 `FenwickTree<int> t(bit_idx(mx));`。
 
 !!! warning "下標 0"
     `pre(0)` 回傳 0。`update(0, val)` 會因為 lowbit 為 0 而無窮迴圈。
@@ -230,6 +250,13 @@ BIT 第 `j + 1` 格對應以 `j` 起頭、右端點 **小於等於 i** 的合法
 
 ### 值域 BIT
 
+| 模板 | `update` 的第一個參數 | `kth(k)` 回傳值 |
+| --- | --- | --- |
+| `FenwickTree` | 1-based BIT 下標 | `i + 1`，第 k 小的下標 |
+| `OrderStatisticBIT` | 1-based 離散化排名 | `sorted[i]`，第 k 小的原值 |
+
+例如 `sorted = [10, 30, 50]`，各插入一次排名 1、2、3。查詢 `kth(2)` 時，前者回傳排名 2，後者回傳原值 30。
+
 把值當成下標，`pre(x)` 就是小於等於 $x$ 的元素個數。例如 `[1,2,2,4,4,4,6,8]`，直接用值域 $[1,8]$。
 
 | x | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -346,22 +373,6 @@ int hi_bit = 1 << (bit_width(V) - 1);
         vector<int> cnt;
         vector<long long> sum;
 
-        // 回傳第 k 小的原值、前 k 小的和。要求 1 <= k <= 集合大小。
-        pair<int, long long> select_k(int k) const {
-            int i = 0;
-            long long s = 0;
-            for (int b = hi_bit; b; b >>= 1) {
-                int nxt = i + b;
-                if (nxt < cnt.size() && cnt[nxt] < k) {
-                    k -= cnt[nxt];
-                    s += sum[nxt];
-                    i = nxt;
-                }
-            }
-            // BIT 的第 i+1 格對應 sorted[i]，還需取 k 個相同的值。
-            return {sorted[i], s + 1LL * sorted[i] * k};
-        }
-
     public:
         explicit OrderStatisticBIT(const vector<int>& sorted)
             : sorted(sorted),
@@ -377,9 +388,32 @@ int hi_bit = 1 << (bit_width(V) - 1);
             }
         }
 
-        int kth(int k) const { return select_k(k).first; }
+        // BIT 下標 i + 1 對應原值 sorted[i]，1 <= k <= 集合大小
+        int kth(int k) const {
+            int i = 0;
+            for (int b = hi_bit; b; b >>= 1) {
+                int nxt = i | b;
+                if (nxt < cnt.size() && cnt[nxt] < k) {
+                    k -= cnt[nxt];
+                    i = nxt;
+                }
+            }
+            return sorted[i];
+        }
+
+        // 前 k 小的和，0 <= k <= 集合大小
         long long pre_sum(int k) const {
-            return k == 0 ? 0 : select_k(k).second;
+            long long s = 0;
+            int i = 0;
+            for (int b = hi_bit; b; b >>= 1) {
+                int nxt = i | b;
+                if (nxt < cnt.size() && cnt[nxt] < k) {
+                    k -= cnt[nxt];
+                    s += sum[nxt];
+                    i = nxt;
+                }
+            }
+            return s + 1LL * sorted[i] * k;
         }
     };
     ```
