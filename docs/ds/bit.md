@@ -107,7 +107,14 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 
 ## 4. 區間修改、單點查詢 {#bit-diff}
 
-令 $a_0=0$，定義 $d_i=a_i-a_{i-1}$。對 $[l,r]$ 加上 $v$，區間內相鄰兩項同時增加，差值不變。只需修改 $d_l$ 和 $d_{r+1}$。
+**差分的前綴和可以還原單點值。** 令 $a_0=0$，定義 $d_i=a_i-a_{i-1}$，則 $a_i=\sum_{j=1}^i d_j$。
+
+`t.pre(i)` 的意義取決於 BIT 的初始值。
+
+* **從零開始**，BIT 只記錄修改量。令 `delta = t.pre(i)`，更新後的值為 `a[i] + delta`。
+* **已存入初始差分**，`t.pre(i)` 就是更新後的值。
+
+對 $[l,r]$ 加上 $v$，區間內相鄰兩項同時增加，差值不變。只需修改 $d_l$ 和 $d_{r+1}$。
 
 例如對 $[2,4]$ 加 3。
 
@@ -118,16 +125,15 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 | 修改後差分 | 1 | **4** | 1 | 1 | **−2** |
 | 修改後陣列 | 1 | 5 | 6 | 7 | 5 |
 
-由 $a_i=\sum_{j=1}^i d_j$，兩次單點修改、一次前綴查詢即可。
+以下以 BIT 從零開始為例。
 
 ```cpp
 FenwickTree<long long> t(n);
 t.update(l, val);
 t.update(r + 1, -val); // r == n 時自然跳過
 auto delta = t.pre(i);
+auto value = a[i] + delta;
 ```
-
-若 BIT 從零開始，只記錄修改量，查詢原陣列更新後的值要用 `a[i] + delta`。若已將初始差分存進 BIT，直接取 `t.pre(i)`。
 
 ## 5. 區間修改、區間查詢 {#bit-range}
 
