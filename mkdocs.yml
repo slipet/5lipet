@@ -267,7 +267,7 @@ nav:
     - Sparse Table: "./ds/sparse_table.md"
     - Fenwick Tree:
       - "./ds/bit_template/index.md"
-      - 原理與應用: "./ds/bit.md"
+      - Principles and Applications: "./ds/bit.md"
     - Segment Tree: 
       - Segment Tree: "./ds/seg_tree/seg_tree.md"
       - zkw: "./ds/seg_tree/zkw.md"
