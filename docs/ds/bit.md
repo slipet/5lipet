@@ -59,7 +59,7 @@ $$
         const int hi_bit;
     public:
         explicit FenwickTree(int n) : tree(n + 1),
-            hi_bit(n ? 1 << (bit_width(1u * n) - 1) : 0) {}
+            hi_bit(1 << (bit_width(1u * n) - 1)) {}
 
         void update(int i, T val) {
             for (; i < tree.size(); i += i & -i) tree[i] += val;
@@ -332,12 +332,12 @@ int hi_bit = 1 << (bit_width(V) - 1);
 
 例如離散化後有 7 種值，$7=(111)_2$ 共 3 位，故 `hi_bit = 1 << (3 - 1) = 4`。`cnt.size()` 包含第 0 格，若用 8 計算會多跳一輪。
 
-空值域直接令 `hi_bit = 0`，避免位移量為負。
+建樹時假設 `n > 0`，離散化版本的 `sorted` 非空。
 
 ```cpp
 explicit OrderStatisticBIT(const vector<int>& sorted)
     : sorted(sorted),
-      hi_bit(sorted.empty() ? 0 : 1 << (bit_width(sorted.size()) - 1)),
+      hi_bit(1 << (bit_width(sorted.size()) - 1)),
       cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 ```
 
@@ -372,7 +372,7 @@ explicit OrderStatisticBIT(const vector<int>& sorted)
     public:
         explicit OrderStatisticBIT(const vector<int>& sorted)
             : sorted(sorted),
-              hi_bit(sorted.empty() ? 0 : 1 << (bit_width(sorted.size()) - 1)),
+              hi_bit(1 << (bit_width(sorted.size()) - 1)),
               cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
