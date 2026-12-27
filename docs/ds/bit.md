@@ -1,6 +1,6 @@
 # Fenwick Tree｜原理與應用
 
-[查看四份 C++ 模板](bit_template.md)
+[查看四份 C++ 模板](bit_template/index.md)
 
 ## 1. 操作速查表
 
@@ -72,7 +72,7 @@ t.query(l + 1, r);     // [l, r)，最後一項是 r - 1
 
 令 $S_i=\sum_{j=1}^i a_j$，則 $sum(l,r)=S_r-S_{l-1}$。
 
-[FenwickTree 完整模板](bit_template.md#bit-basic)
+[FenwickTree 完整模板](bit_template/index.md#bit-basic)
 
 原陣列若使用 0-based，下標在呼叫時轉換一次。
 
@@ -104,7 +104,7 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 
 第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
 
-[DiffFenwickTree 完整模板](bit_template.md#bit-diff)
+[DiffFenwickTree 完整模板](bit_template/index.md#bit-diff)
 
 以上表為例，先用 `add` 存入初始差分，之後用 `update` 修改區間。
 
@@ -162,7 +162,7 @@ $$
 !!! warning "加權項可能溢位"
     即使 `val` 放得進 `int`，`i * val` 和 `(x + 1) * s` 仍可能超過範圍。例如 $10^5 \times 10^5 = 10^{10}$。建議用 `RangeFenwickTree<long long>`，讓乘法和累加都使用 64 位元整數。
 
-[RangeFenwickTree 完整模板](bit_template.md#bit-range)
+[RangeFenwickTree 完整模板](bit_template/index.md#bit-range)
 
 ```cpp
 RangeFenwickTree<long long> t(n + 1); // 預留 r + 1，初始全為 0
@@ -187,7 +187,7 @@ BIT 第 `j + 1` 格對應以 `j` 起頭、右端點 **小於等於 i** 的合法
 
 ### 值域 BIT
 
-[查排名的模板](bit_template.md#bit-basic) · [查原值與前 k 小總和的模板](bit_template.md#bit-kth-code)
+[查排名的模板](bit_template/index.md#bit-basic) · [查原值與前 k 小總和的模板](bit_template/index.md#bit-kth-code)
 
 | 模板 | `update` 的第一個參數 | `kth(k)` 回傳值 |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ int kth(T k) const {
 
 建樹前，先把所有可能插入的值排序、去重，存入 `sorted`。BIT 持有它的參考，使用期間請保留這個陣列，並維持內容不變。
 
-[OrderStatisticBIT 完整模板](bit_template.md#bit-kth-code)
+[OrderStatisticBIT 完整模板](bit_template/index.md#bit-kth-code)
 
 ```cpp
 vector<int> sorted = nums;
