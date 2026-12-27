@@ -185,6 +185,10 @@ S_x&=\sum_{i=1}^x\sum_{j=1}^i d_j\\
 \end{aligned}
 $$
 
+$$
+\boxed{S_x=(x+1)\sum_{i=1}^{x}d_i-\sum_{i=1}^{x}i\cdot d_i}
+$$
+
 ### 同一次遍歷維護 f 和 g
 
 `f` 維護 $d_i$，`g` 維護 $i\cdot d_i$。兩者更新、查詢的路徑相同，可以共用迴圈，最後回傳 $(x+1)F(x)-G(x)$。
