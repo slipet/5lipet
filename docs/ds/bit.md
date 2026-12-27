@@ -59,7 +59,7 @@ $$
         const int hi_bit;
     public:
         explicit FenwickTree(int n) : tree(n + 1),
-            hi_bit(bit_floor((unsigned)n)) {}
+            hi_bit(n ? 1 << (bit_width(1u * n) - 1) : 0) {}
 
         void update(int i, T val) {
             for (; i < tree.size(); i += i & -i) tree[i] += val;
@@ -310,20 +310,34 @@ int kth(T k) const {
 
 設 $V$ 為不同原值的個數。離散化後，插入、刪除、查詢皆為 $O(\log V)$。
 
-**`hi_bit` 是 `kth` 的起始步長**，取不超過 BIT 最大有效下標的最大 2 的冪。
+**`hi_bit` 是 `kth` 的起始步長。** 設 BIT 最大有效下標為 $V$。當 $V>0$，找最大的 $k$ 使 $2^k\le V$。
 
-| 值域 | BIT 下標 | 起始步長 |
+$$
+2^k\le V<2^{k+1}
+\quad\Rightarrow\quad k=\lfloor\log_2 V\rfloor
+$$
+
+`bit_width(V)` 是二進位的位數。最低位從第 0 位算起，所以最高位的編號是 `bit_width(V) - 1`。把 1 左移這麼多位，就得到 $2^k$。
+
+```cpp
+// V 為正的無號整數
+int hi_bit = 1 << (bit_width(V) - 1);
+```
+
+| 值域 | BIT 下標 | V |
 | --- | --- | --- |
-| 原值從 1 開始 | `[1, mx]` | `bit_floor(mx)` |
-| 原值從 0 開始，下標加 1 | `[1, mx + 1]` | `bit_floor(mx + 1)` |
-| 排序去重後的排名 | `[1, sorted.size()]` | `bit_floor(sorted.size())` |
+| 原值從 1 開始 | `[1, mx]` | `mx` |
+| 原值從 0 開始，下標加 1 | `[1, mx + 1]` | `mx + 1` |
+| 離散化後的排名 | `[1, sorted.size()]` | `sorted.size()` |
 
-例如有 7 種不同的值，離散化後的排名為 1 到 7。`cnt` 多留了第 0 格，所以 `cnt.size() == 8`。初始化用 `bit_floor(7) = 4`，查詢時依序嘗試 4、2、1。
+例如離散化後有 7 種值，$7=(111)_2$ 共 3 位，故 `hi_bit = 1 << (3 - 1) = 4`。`cnt.size()` 包含第 0 格，若用 8 計算會多跳一輪。
+
+空值域直接令 `hi_bit = 0`，避免位移量為負。
 
 ```cpp
 explicit OrderStatisticBIT(const vector<int>& sorted)
     : sorted(sorted),
-      hi_bit(bit_floor(sorted.size())),
+      hi_bit(sorted.empty() ? 0 : 1 << (bit_width(sorted.size()) - 1)),
       cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 ```
 
@@ -358,7 +372,7 @@ explicit OrderStatisticBIT(const vector<int>& sorted)
     public:
         explicit OrderStatisticBIT(const vector<int>& sorted)
             : sorted(sorted),
-              hi_bit(bit_floor(sorted.size())),
+              hi_bit(sorted.empty() ? 0 : 1 << (bit_width(sorted.size()) - 1)),
               cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
