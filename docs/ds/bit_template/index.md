@@ -21,6 +21,7 @@ C++20 / C++23 共用。使用 `using namespace std;`、`using ll = long long;`�
 [原理與範例](../bit.md#bit-basic) · [樹狀陣列上二分](../bit.md#bit-kth) · [原模板來源](https://leetcode.cn/circle/discuss/mOr1u6/)
 
 ```cpp
+// ref. https://slipet.github.io/5lipet/ds/bit_template/#bit-basic
 #define bit_idx(i) ((i) + 1)
 
 template<typename T>
@@ -67,6 +68,7 @@ public:
 [原理與範例](../bit.md#bit-diff)
 
 ```cpp
+// ref. https://slipet.github.io/5lipet/ds/bit_template/#bit-diff
 template<typename T>
 class DiffFenwickTree {
     vector<T> tree;
@@ -103,6 +105,7 @@ public:
 [原理與範例](../bit.md#bit-range)
 
 ```cpp
+// ref. https://slipet.github.io/5lipet/ds/bit_template/#bit-range
 template<typename T>
 class RangeFenwickTree {
     vector<T> f, g;
@@ -146,6 +149,7 @@ public:
 [原理與範例](../bit.md#bit-kth-code)
 
 ```cpp
+// ref. https://slipet.github.io/5lipet/ds/bit_template/#bit-kth-code
 // 傳入已排序、去重的值域，初始集合為空。
 class OrderStatisticBIT {
     const vector<int>& sorted;
