@@ -47,14 +47,11 @@ window[2:6] = suf[2] op acc[5:6]
             = (x2 op x3 op x4) op (x5 op x6)
 ```
 
-### 找中位數
+### 找中位數 {#_3}
 
-樸素的作法
+**1. 對頂堆**
 
-1. 維護兩個對頂堆(heap, priority_queue, multiset)
-
-插入操作需要 O(log(n))
-
+左邊用最大堆維護較小的一半，右邊用最小堆維護較大的一半。維持左堆大小等於右堆或多一個，則左堆頂就是下中位數。滑動窗口移除元素時可以用懶刪除，插入與刪除的均攤成本為 $O(\log n)$。
 
 ```cpp
 template<typename T, typename Compare = less<T>>
@@ -174,66 +171,27 @@ vector<long long> medianSlidingWindow(vector<int>& nums, int k) {
 }
 ```
 
-可以在 O(1) 找到中位數
+**2. 值域 BIT + 樹狀陣列上二分**
 
-1. 二分，算 <= x 有幾個
+先將可能出現的值離散化，維護各值的出現次數與數值總和。滑窗右端加入 `x` 時做 `update(x, 1)`，左端移出 `x` 時做 `update(x, -1)`。
 
-```cpp
-#define id(x) (x + 1)
+在次數前綴和上找第一個累積次數達到 $k$ 的值，即第 $k$ 小。設窗口大小為 $n>0$。
 
-class FenwickTree {
-    const int high_bit;
-    const vector<int>& sorted;
-    vector<int> cnt;
-    vector<long long> sum;
+| 要求的值 | 做法 |
+| --- | --- |
+| 下中位數 | `kth((n + 1) / 2)` |
+| 上中位數 | `kth(n / 2 + 1)` |
+| 前 k 小的和 | `pre_sum(k)` |
 
-public:
-    FenwickTree(const vector<int>& sorted) : 
-        cnt(sorted.size() + 1), 
-        sum(sorted.size() + 1), 
-        sorted(sorted), 
-        high_bit(1 << (bit_width(sorted.size()) - 1)) {}
+若要求所有元素到中位數的絕對差總和，取 $k=\lceil n/2\rceil$、$m=$ `kth(k)`、$P=$ `pre_sum(k)`，窗口總和為 $S$。將排序後的前 $k$ 個數拉高到 $m$，其餘降到 $m$。
 
-    // 添加 num 个 val，其中 val 离散化后的值为 i（i 从 1 开始）
-    // 如果 num < 0，表示减少 -num 个 val
-    void update(int i, int num, int val) {
-        for (; i < cnt.size(); i += i & -i) {
-            cnt[i] += num;
-            sum[i] += val;
-        }
-    }
+$$
+\sum_{i=1}^{n}|a_i-m|=(km-P)+\big((S-P)-(n-k)m\big)
+$$
 
-    // 返回第 k 小的数（k 从 1 开始）
-    int kth(int k) const {
-        int i = 0;
-        for (int b = high_bit; b > 0; b >>= 1) {
-            int nxt = i | b;
-            if (nxt < cnt.size() && cnt[nxt] < k) {
-                k -= cnt[nxt];
-                i = nxt;
-            }
-        }
-        return sorted[i];
-    }
+例如 `[1,2,2,4]`，取下中位數 2，左右兩側的距離和分別為 $2\times 2-3=1$ 和 $(9-3)-2\times 2=2$，合計 3。
 
-    // 返回前 k 小的数之和（k 从 1 开始）
-    long long pre_sum(int k) const {
-        long long s = 0;
-        int i = 0;
-        for (int b = high_bit; b > 0; b >>= 1) {
-            int nxt = i | b;
-            if (nxt < cnt.size() && cnt[nxt] < k) {
-                k -= cnt[nxt];
-                s += sum[nxt];
-                i = nxt;
-            }
-        }
-        // 加上等于第 k 小的数
-        return s + 1LL * sorted[i] * k;
-    }
-};
-
-```
+[樹狀陣列上二分推導與 C++ 模板](../ds/bit.md#bit-kth)
 
 ---
 
