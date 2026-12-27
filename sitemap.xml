@@ -181,12 +181,6 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/ds/bit/"/>
     </url>
     <url>
-        <loc>https://localhost:8000/ds/bit_template/</loc>
-        <lastmod>2026-12-27</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/ds/bit_template/"/>
-    </url>
-    <url>
         <loc>https://localhost:8000/ds/matrix/</loc>
         <lastmod>2026-12-27</lastmod>
         <changefreq>daily</changefreq>
