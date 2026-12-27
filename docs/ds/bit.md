@@ -365,7 +365,7 @@ int hi_bit = 1 << (bit_width(V) - 1);
     public:
         explicit OrderStatisticBIT(const vector<int>& sorted)
             : sorted(sorted),
-              hi_bit(1 << (bit_width(sorted.size()) - 1)),
+              hi_bit(1 << (bit_width(sorted.size()) - 1)), // bit_width 填 BIT 最大有效下標，離散化後就是不同值的個數
               cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
