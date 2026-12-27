@@ -265,7 +265,9 @@ nav:
     - Union-Find/Disjoint Set: "./ds/union_find.md"
     - Sqrt: "./ds/sqrt.md"
     - Sparse Table: "./ds/sparse_table.md"
-    - Fenwick Tree/BIT: "./ds/bit.md"
+    - Fenwick Tree:
+      - 原理與應用: "./ds/bit.md"
+      - 模板: "./ds/bit_template.md"
     - Segment Tree: 
       - Segment Tree: "./ds/seg_tree/seg_tree.md"
       - zkw: "./ds/seg_tree/zkw.md"
