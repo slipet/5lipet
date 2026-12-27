@@ -56,10 +56,10 @@ $$
     template<typename T>
     class FenwickTree {
         vector<T> tree;
-        const int high_bit;
+        const int hi_bit;
     public:
         explicit FenwickTree(int n) : tree(n + 1),
-            high_bit(bit_floor((unsigned)n)) {}
+            hi_bit(bit_floor((unsigned)n)) {}
 
         void update(int i, T val) {
             for (; i < tree.size(); i += i & -i) tree[i] += val;
@@ -78,7 +78,7 @@ $$
         // 頻率非負、k >= 1。找不到回傳 n + 1。
         int kth(T k) const {
             int i = 0;
-            for (int b = high_bit; b; b >>= 1) {
+            for (int b = hi_bit; b; b >>= 1) {
                 int nxt = i | b;
                 if (nxt < tree.size() && tree[nxt] < k) {
                     k -= tree[nxt];
@@ -262,7 +262,7 @@ return r;
 ```cpp
 int kth(T k) const {
     int i = 0;
-    for (int b = high_bit; b; b >>= 1) {
+    for (int b = hi_bit; b; b >>= 1) {
         int nxt = i | b;
         if (nxt < tree.size() && tree[nxt] < k) {
             k -= tree[nxt];
@@ -310,19 +310,44 @@ int kth(T k) const {
 
 設 $V$ 為不同原值的個數。離散化後，插入、刪除、查詢皆為 $O(\log V)$。
 
+**kth 為什麼從 hi_bit 開始？**
+
+`kth(k)` 要找前綴次數小於 $k$ 的最大下標 `i`，答案在下一格。從高位往低位決定 `i` 的每個 bit，每輪嘗試往右跳 `b` 格。若這段的次數小於剩餘的 $k$，就能跳過整段，否則留在原處試更小的步長。
+
+`hi_bit = bit_floor(V)` 取 $V$ 的最高位 1 所代表的值，也就是不超過 $V$ 的最大 2 的冪。以 $V=13=(1101)_2$ 為例，起始步長為 8，依序嘗試 8、4、2、1。若從 4 開始，全部跳完也只能到 $4+2+1=7$，就找不到下標 8 以後的前綴。
+
+前例共 8 個元素，去重後只有 5 個不同值，因此從 `bit_floor(5) = 4` 開始。插入、刪除只改變次數，值域大小固定，所以在建構時算一次，讓 `kth` 和 `pre_sum` 共用。
+
+```cpp
+explicit OrderStatisticBIT(vector<int> values)
+    : xs(compress(move(values))),
+      hi_bit(bit_floor(xs.size())),
+      cnt(xs.size() + 1), sum(xs.size() + 1) {}
+```
+
+C++ 依成員宣告順序初始化，`xs` 要宣告在 `hi_bit` 前面，才能用去重後的長度計算步長。
+
 ??? example "C++20 · OrderStatisticBIT 完整模板"
 
     ```cpp
     // C++20。初始化時傳入所有可能出現的值，初始集合為空。
     class OrderStatisticBIT {
-        vector<int> xs, cnt;
+        vector<int> xs;
+        const int hi_bit;
+        vector<int> cnt;
         vector<long long> sum;
+
+        static vector<int> compress(vector<int> v) {
+            sort(v.begin(), v.end());
+            v.erase(unique(v.begin(), v.end()), v.end());
+            return v;
+        }
 
         // 回傳第 k 小的原值、前 k 小的和。要求 1 <= k <= 集合大小。
         pair<int, long long> select_k(int k) const {
             int i = 0;
             long long s = 0;
-            for (int b = bit_floor((unsigned)xs.size()); b; b >>= 1) {
+            for (int b = hi_bit; b; b >>= 1) {
                 int nxt = i + b;
                 if (nxt < cnt.size() && cnt[nxt] < k) {
                     k -= cnt[nxt];
@@ -335,12 +360,10 @@ int kth(T k) const {
         }
 
     public:
-        explicit OrderStatisticBIT(vector<int> values) : xs(move(values)) {
-            sort(xs.begin(), xs.end());
-            xs.erase(unique(xs.begin(), xs.end()), xs.end());
-            cnt.resize(xs.size() + 1);
-            sum.resize(xs.size() + 1);
-        }
+        explicit OrderStatisticBIT(vector<int> values)
+            : xs(compress(move(values))),
+              hi_bit(bit_floor(xs.size())),
+              cnt(xs.size() + 1), sum(xs.size() + 1) {}
 
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
         void update(int x, int delta) {
