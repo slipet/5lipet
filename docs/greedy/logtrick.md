@@ -150,3 +150,68 @@ long long maxGCDScore(vector<int>& nums, int k) {
 ```
 
 * [和与乘积](https://www.dotcpp.com/oj/problem2622.html)
+
+## 同時維護 AND 和 GCD
+
+Weekly Contest 534 Q3 要統計有多少個子陣列滿足 `AND == GCD`。
+
+固定右端點 `r`，AND 和 GCD 都隨著同一個左端點 `l` 變化。可以直接把 **(AND, GCD) 當成一個狀態**，只要其中一個值改變就開新的一段。這樣就省掉分別壓縮後，再二分搜尋相同的值、求兩段左端點範圍的交集。
+
+### 哪些可以合併？
+
+以 `nums = [1,3,3,7]`、`r = 3` 為例。
+
+| 左端點 l | nums[l..r] | (AND, GCD) | 合法 |
+| --- | --- | --- | --- |
+| 0 | [1,3,3,7] | (1,1) | ✓ |
+| 1 | [3,3,7] | (3,1) | ✗ |
+| 2 | [3,7] | (3,1) | ✗ |
+| 3 | [7] | (7,7) | ✓ |
+
+* `l = 1, 2` 的狀態相同，合併後只保留最小左端點 `1`。
+* `l = 0, 1` 的 GCD 都是 1，但 AND 不同，必須分開。
+
+**合併時比較相鄰兩段的 pair 是否相同，算答案時才比較同一段的 AND 和 GCD 是否相等。**
+
+### 為什麼狀態數仍是 $O(\log V)$？
+
+固定 `r`，讓 `l` 從 `r` 往左移，設 $V=\max(nums)$，且元素皆為正整數。
+
+* AND 每次改變至少少一個 1 bit。
+* GCD 每次改變都變成原值的真因數，至多剩一半。
+
+兩者各自只會改變 $O(\log V)$ 次。假設 AND 分成 $m$ 段、GCD 分成 $k$ 段，取兩者所有分界點，最多只有 $(m-1)+(k-1)$ 個分界點，所以合起來最多 **$m+k-1$ 段**。
+
+### C++ 模板
+
+`l` 記錄該段最小左端點。下一段的起點就是這一段的右界（不含），最後一段用 `r + 1`。
+
+```cpp
+long long countSubarrays(vector<int>& nums) {
+    struct Node {
+        int a, g, l;
+    };
+    vector<Node> seg;
+    long long ans = 0;
+    for (int r = 0; r < nums.size(); ++r) {
+        int x = nums[r];
+        for (auto& [a, g, l] : seg) {
+            a &= x;
+            g = gcd(g, x);
+        }
+        seg.push_back({x, x, r});
+
+        // 只合併相鄰且兩個值都相同的段，保留最小左端點
+        seg.erase(unique(seg.begin(), seg.end(), [](const Node& u, const Node& v) {
+            return u.a == v.a && u.g == v.g;
+        }), seg.end());
+
+        for (int j = 0; j < seg.size(); ++j) {
+            auto [a, g, l] = seg[j];
+            int end = j + 1 < seg.size() ? seg[j + 1].l : r + 1;
+            if (a == g) ans += end - l; // 左端點落在 [l, end)
+        }
+    }
+    return ans;
+}
+```
