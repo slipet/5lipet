@@ -5,7 +5,7 @@
 | 操作 | 維護資訊 | 初始化 |
 | --- | --- | --- |
 | [單點加、區間和](#bit-basic) | $a_i$ | `FenwickTree<ll> t(n);` |
-| [區間加、單點值](#bit-diff) | $d_i=a_i-a_{i-1}$ | `FenwickTree<ll> t(n + 1);` |
+| [區間加、單點值](#bit-diff) | $d_i=a_i-a_{i-1}$ | `DiffFenwickTree<ll> t(n + 1);` |
 | [區間加、區間和](#bit-range) | $d_i$ 和 $i\cdot d_i$ | `RangeFenwickTree<ll> t(n + 1);` |
 | [值域統計、第 k 小的下標](#bit-kth) | 出現次數 | `FenwickTree<int> t(V);` |
 | [第 k 小的原值、前 k 小的和](#bit-kth-code) | 次數和數值總和 | `OrderStatisticBIT t(sorted);` |
@@ -129,10 +129,7 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 
 **差分的前綴和可以還原單點值。** 令 $a_0=0$，定義 $d_i=a_i-a_{i-1}$，則 $a_i=\sum_{j=1}^i d_j$。
 
-`t.pre(i)` 的意義取決於 BIT 的初始值。
-
-* **從零開始**，BIT 只記錄修改量。令 `delta = t.pre(i)`，更新後的值為 `a[i] + delta`。
-* **已存入初始差分**，`t.pre(i)` 就是更新後的值。
+`query(i)` 回傳差分前綴和。若 BIT 只記錄修改量，更新後的值為 `a[i] + t.query(i)`。若已存入初始差分，直接取 `t.query(i)`。
 
 對 $[l,r]$ 加上 $v$，區間內相鄰兩項同時增加，差值不變。只需修改 $d_l$ 和 $d_{r+1}$。
 
@@ -145,35 +142,52 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 | 修改後差分 | 1 | **4** | 1 | 1 | **−2** |
 | 修改後陣列 | 1 | 5 | 6 | 7 | 5 |
 
-以下兩種寫法都用 1-based 陣列 `a[1..n]`。第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
+第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
 
-**方法一：只記錄修改量**
+??? example "C++20 / C++23 · DiffFenwickTree 完整模板"
+
+    ```cpp
+    template<typename T>
+    class DiffFenwickTree {
+        vector<T> tree;
+
+    public:
+        explicit DiffFenwickTree(int n) : tree(n + 1) {}
+
+        // d[i] += val
+        void add(int i, T val) {
+            for (; i < tree.size(); i += i & -i)
+                tree[i] += val;
+        }
+
+        // [l, r] 加上 val
+        void update(int l, int r, T val) {
+            add(l, val);
+            add(r + 1, -val);
+        }
+
+        // d[1] + ... + d[i]
+        T query(int i) const {
+            T res = 0;
+            for (; i > 0; i -= i & -i)
+                res += tree[i];
+            return res;
+        }
+    };
+    ```
+
+以上表為例，先用 `add` 存入初始差分，之後用 `update` 修改區間。
 
 ```cpp
-FenwickTree<long long> t(n + 1);
-t.update(l, val);
-t.update(r + 1, -val);
-auto delta = t.pre(i);
-auto value = a[i] + delta;
+vector<int> a = {0, 1, 2, 3, 4, 5}; // a[0] = 0
+int n = a.size() - 1;
+DiffFenwickTree<long long> t(n + 1);
+for (int i = 1; i <= n; ++i)
+    t.add(i, 1LL * a[i] - a[i - 1]);
+
+t.update(2, 4, 3);
+auto value = t.query(3); // 6
 ```
-
-**方法二：先存入初始差分**
-
-令 `a[0] = 0`，建樹時逐項加入 `a[j] - a[j - 1]`，耗時 $O(n\log n)$。
-
-```cpp
-FenwickTree<long long> t(n + 1);
-for (int j = 1; j <= n; ++j)
-    t.update(j, 1LL * a[j] - a[j - 1]);
-
-// [l, r] 加上 val
-t.update(l, val);
-t.update(r + 1, -val);
-
-auto value = t.pre(i); // 已包含原值 a[i]
-```
-
-以上表的第 3 項為例，方法一算出 `a[3] + 3 = 6`，方法二直接得到 `t.pre(3) = 6`。
 
 !!! warning "差分 BIT 的前綴和不一定單調"
     `kth` 需要前綴和單調不減。上例的差分為 `[1,4,1,1,-2]`，前綴和為 `[1,5,6,7,5]`，最後從 7 降到 5，因此不能直接用 `kth` 二分。
