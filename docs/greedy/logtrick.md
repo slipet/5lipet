@@ -215,3 +215,47 @@ long long countSubarrays(vector<int>& nums) {
     return ans;
 }
 ```
+
+### 用 `ranges::unique` 依多個欄位去重 {#ranges-unique}
+
+固定子陣列右端點 `i`，用 `vector<array<int, 3>> data` 存 `{AND, GCD, l}`，依左端點 `l` 由小到大排列。以下的 `[L, R]` 表示同一組 `(AND, GCD)` 對應的 **左端點範圍**。
+
+`ranges::unique` 只保留每組連續相同的第一筆。用第三個參數（projection）取出 `(AND, GCD)` 比較，忽略 `l`。**正向去重保留 L，反向去重保留 R**，兩種寫法擇一。
+
+#### 保留左端點 L
+
+```cpp
+data.erase(ranges::unique(data, {}, [](auto& a) {
+    return pair{a[0], a[1]};
+}).begin(), data.end());
+
+for (int j = 0; j < data.size(); ++j) {
+    int L = data[j][2];
+    int R = j + 1 < data.size() ? data[j + 1][2] - 1 : i;
+    // [L, R]
+}
+```
+
+#### 保留右端點 R
+
+```cpp
+auto tail = ranges::unique(data | views::reverse, {}, [](auto& a) {
+    return pair{a[0], a[1]};
+});
+data.erase(data.begin(), tail.begin().base());
+
+for (int j = 0; j < data.size(); ++j) {
+    int L = j == 0 ? 0 : data[j - 1][2] + 1;
+    int R = data[j][2];
+    // [L, R]
+}
+```
+
+反向去重時，保留的元素會集中在原陣列的後面，所以用 `.base()` 轉回正向迭代器，刪掉前面多餘的元素。
+
+以上面的 `nums = [1, 3, 3, 7]`、`i = 3` 為例，`(3, 1)` 對應的左端點範圍是 `[1, 2]`。
+
+| 去重方向 | 保留的資料 | 怎麼還原區間 |
+| --- | --- | --- |
+| 正向 | `{3, 1, 1}` | 下一段從 3 開始，所以 `R = 3 - 1 = 2` |
+| 反向 | `{3, 1, 2}` | 上一段在 0 結束，所以 `L = 0 + 1 = 1` |
