@@ -290,11 +290,11 @@ int kth(T k) const {
 
 ### 離散化與前 k 小的和
 
-將所有可能出現的值排序去重得到 `xs`。BIT 的第 `i` 格對應原值 `xs[i - 1]`，沿同一條路徑更新次數 `cnt` 和數值總和 `sum`。
+將所有可能出現的值排序去重得到 `sorted`。BIT 的第 `i` 格對應原值 `sorted[i - 1]`，沿同一條路徑更新次數 `cnt` 和數值總和 `sum`。
 
 每次跳過整段，同時累加 `sum[nxt]`。判斷跳躍只看次數，原值可以是負數。
 
-以集合 `[1,2,2,4,4,4,6,8]` 求前 5 小的和。離散化後 `xs = [1,2,4,6,8]`。
+以集合 `[1,2,2,4,4,4,6,8]` 求前 5 小的和。離散化後 `sorted = [1,2,4,6,8]`。
 
 ![離散化後用步長 4、2、1 找第 5 小，只跳過原值 1 和 2](./bit-kth.svg)
 
@@ -304,7 +304,7 @@ int kth(T k) const {
 | 2 | [1,2] | 3 | 2 | 5 |
 | 1 | [3,3] | 3 | 2 | 5 |
 
-結束時 `i = 2`，第 5 小是 `xs[2] = 4`。三個 4 只取兩個，前 5 小的和為 $5+2\times 4=13$。
+結束時 `i = 2`，第 5 小是 `sorted[2] = 4`。三個 4 只取兩個，前 5 小的和為 $5+2\times 4=13$。
 
 ### C++ 模板 {#bit-kth-code}
 
@@ -319,38 +319,32 @@ int kth(T k) const {
 | 建樹方式 | 有效下標 | 初始化 |
 | --- | --- | --- |
 | 原值直接當下標，最大值為 8 | $[1,8]$ | `bit_floor(8) = 8` |
-| 離散化為 `xs = [1,2,4,6,8]` | $[1,5]$ | `bit_floor(5) = 4` |
+| 離散化為 `sorted = [1,2,4,6,8]` | $[1,5]$ | `bit_floor(5) = 4` |
 
 一般 `FenwickTree(n)` 用建構子傳入的 `n`。若原值範圍是 $[0,mx]$，下標全部加一後變成 $[1,mx+1]$，所以傳入 `mx + 1`。
 
-`OrderStatisticBIT` 用去重後的 `xs.size()`。例如 8 個元素只有 5 種值，找第 1 小或第 8 小都從 4 開始跳。插入、刪除只改變頻率，建樹時算一次即可。
+`OrderStatisticBIT` 用去重後的 `sorted.size()`。例如 8 個元素只有 5 種值，找第 1 小或第 8 小都從 4 開始跳。插入、刪除只改變頻率，建樹時算一次即可。
 
 **邊界檢查**　若有 7 種值，`cnt.size() == 8` 包含第 0 格。有效下標只到 7，起始步長是 `bit_floor(7) = 4`。
 
 ```cpp
-explicit OrderStatisticBIT(vector<int> values)
-    : xs(compress(move(values))),
-      hi_bit(bit_floor(xs.size())),
-      cnt(xs.size() + 1), sum(xs.size() + 1) {}
+explicit OrderStatisticBIT(const vector<int>& sorted)
+    : sorted(sorted),
+      hi_bit(bit_floor(sorted.size())),
+      cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 ```
 
-C++ 依成員宣告順序初始化，`xs` 要宣告在 `hi_bit` 前面，才能用去重後的長度計算步長。
+`sorted` 由呼叫端排序、去重，包含所有可能插入的值。BIT 只保存參考，不複製陣列。使用 BIT 期間要讓 `sorted` 保持有效且內容不變。
 
-??? example "C++20 · OrderStatisticBIT 完整模板"
+??? example "C++20 / C++23 · OrderStatisticBIT 完整模板"
 
     ```cpp
-    // C++20。初始化時傳入所有可能出現的值，初始集合為空。
+    // 傳入已排序、去重的值域，初始集合為空。
     class OrderStatisticBIT {
-        vector<int> xs;
+        const vector<int>& sorted;
         const int hi_bit;
         vector<int> cnt;
         vector<long long> sum;
-
-        static vector<int> compress(vector<int> v) {
-            sort(v.begin(), v.end());
-            v.erase(unique(v.begin(), v.end()), v.end());
-            return v;
-        }
 
         // 回傳第 k 小的原值、前 k 小的和。要求 1 <= k <= 集合大小。
         pair<int, long long> select_k(int k) const {
@@ -364,19 +358,19 @@ C++ 依成員宣告順序初始化，`xs` 要宣告在 `hi_bit` 前面，才能�
                     i = nxt;
                 }
             }
-            // BIT 的第 i+1 格對應 xs[i]，還需取 k 個相同的值。
-            return {xs[i], s + 1LL * xs[i] * k};
+            // BIT 的第 i+1 格對應 sorted[i]，還需取 k 個相同的值。
+            return {sorted[i], s + 1LL * sorted[i] * k};
         }
 
     public:
-        explicit OrderStatisticBIT(vector<int> values)
-            : xs(compress(move(values))),
-              hi_bit(bit_floor(xs.size())),
-              cnt(xs.size() + 1), sum(xs.size() + 1) {}
+        explicit OrderStatisticBIT(const vector<int>& sorted)
+            : sorted(sorted),
+              hi_bit(bit_floor(sorted.size())),
+              cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 
         // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
         void update(int x, int delta) {
-            int i = lower_bound(xs.begin(), xs.end(), x) - xs.begin() + 1;
+            int i = lower_bound(sorted.begin(), sorted.end(), x) - sorted.begin() + 1;
             for (; i < cnt.size(); i += i & -i) {
                 cnt[i] += delta;
                 sum[i] += 1LL * delta * x;
@@ -391,7 +385,11 @@ C++ 依成員宣告順序初始化，`xs` 要宣告在 `hi_bit` 前面，才能�
     ```
 
 ```cpp
-OrderStatisticBIT t(nums);
+vector<int> sorted = nums;
+ranges::sort(sorted);
+sorted.erase(unique(sorted.begin(), sorted.end()), sorted.end());
+
+OrderStatisticBIT t(sorted);
 for (int x : nums) t.update(x, 1);
 int median = t.kth((nums.size() + 1) / 2); // 非空集合的下中位數
 t.update(nums[0], -1);
