@@ -125,12 +125,12 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 | 修改後差分 | 1 | **4** | 1 | 1 | **−2** |
 | 修改後陣列 | 1 | 5 | 6 | 7 | 5 |
 
-以下以 BIT 從零開始為例。
+以下以 BIT 從零開始為例。第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
 
 ```cpp
-FenwickTree<long long> t(n);
+FenwickTree<long long> t(n + 1);
 t.update(l, val);
-t.update(r + 1, -val); // r == n 時自然跳過
+t.update(r + 1, -val);
 auto delta = t.pre(i);
 auto value = a[i] + delta;
 ```
@@ -209,7 +209,7 @@ $$
     ```
 
 ```cpp
-RangeFenwickTree<long long> t(n); // 初始全為 0
+RangeFenwickTree<long long> t(n + 1); // 預留 r + 1，初始全為 0
 t.update(l, r, val);
 auto s = t.query(l, r);
 auto x = t.query(i, i);
