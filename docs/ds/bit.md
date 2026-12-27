@@ -1,104 +1,297 @@
-# Fenwick Tree/Binary Indexed Tree
+# Fenwick Tree / Binary Indexed Tree
 
+## 1. 操作速查表
 
-區間拆分是將 $[1, n]$ 中的下標 $i$ 做二進制分解，使用不同的關鍵區間維護前綴資訊，ex: $13 \rightarrow 1101 \rightarrow 8 + 4 + 1$，下標 $i$ 表示維護每個關鍵區間的區間和/最大/最小值
+| 修改 | 查詢 | 維護資訊 | 模板 |
+| --- | --- | --- | --- |
+| 單點加 | 區間和 | $a_i$ | [FenwickTree](#bit-basic) |
+| 區間加 | 單點值 | $d_i=a_i-a_{i-1}$ | [差分 + FenwickTree](#bit-diff) |
+| 區間加 | 區間和 | $d_i$ 和 $i\cdot d_i$ | [RangeFenwickTree](#bit-range) |
+| 插入、刪除 | 第 k 小的下標 | 出現次數 | [FenwickTree::kth](#bit-kth) |
+| 插入、刪除 | 第 k 小的原值、前 k 小的和 | 次數和數值總和 | [OrderStatisticBIT](#bit-kth-code) |
 
-* tree[x] 管的是長度 **lowbit(x)** 的區間，右端點是 x。
+設 BIT 長度為 $n$，單次操作 $O(\log n)$，空間 $O(n)$。模板使用 C++20、`using namespace std;`，BIT 下標從 1 開始，區間為閉區間 $[l,r]$。
 
-* 取 lowbit = $i \& -i$
+## 2. 基本原理
+
+### Lowbit
+
+`i & -i` 取出二進位最低位的 1 所代表的值。
+
+```text
+ i = 10010
+-i = (NOT i) + 1 = 01101 + 1 = 01110
+ i & -i = 00010
 ```
-i = 10010
--i = (~i) + 1 = 01101 + 1 = 01110
-i & -i = 00010
-```
 
-* query
-要往後加lowbit直到超過陣列大小: $i += (i \& -i)$
-	
-* update
-要往前更新 = 減去lowbit: $i -= (i \& -i)$
-    * i &= (i - 1)，相當於 i = 10010，i - 1 = 10001，i &= (i - 1) = 10000
+`tree[i]` 維護以 $i$ 為右端點、長度為 $\operatorname{lowbit}(i)$ 的區間。
+
+$$
+[i-\operatorname{lowbit}(i)+1,i]
+$$
+
+![每格數字是 tree 的下標，藍色為查詢路徑，橘色為更新路徑](./bit-intervals.svg)
+
+每條色塊的數字是右端點。`tree[8]` 管 $[1,8]$，查詢前 13 項和修改第 5 項都會用到它。
+
+### Query 與 Update
+
+| 操作 | 每一步 | 走訪順序（n = 16） |
+| --- | --- | --- |
+| `pre(13)` | `i -= i & -i` | 13 → 12 → 8 → 0，遇 0 停止 |
+| `update(5, val)` | `i += i & -i` | 5 → 6 → 8 → 16，超過 n 停止 |
+
+* 查詢時，每次移除最低位的 1，也可以寫成 `i &= i - 1`。因為 $13=(1101)_2=8+4+1$，依序取 $[13,13]$、$[9,12]$、$[1,8]$，剛好拼成 $[1,13]$。
+* 修改時，更新所有包含 5 的關鍵區間，依序為 $[5,5]$、$[5,6]$、$[1,8]$、$[1,16]$。
+
+## 3. 單點修改、區間查詢 {#bit-basic}
+
+令 $S_i=\sum_{j=1}^i a_j$，則 $sum(l,r)=S_r-S_{l-1}$。
+
+??? example "C++20 · FenwickTree 完整模板"
+
+    ```cpp
+    #define bit_idx(i) ((i) + 1)
+
+    template<typename T>
+    class FenwickTree {
+        vector<T> tree;
+        int n, high_bit;
+    public:
+        explicit FenwickTree(int n) : tree(n + 1), n(n),
+            high_bit(bit_floor((unsigned)n)) {}
+
+        void update(int i, T val) {
+            for (; i <= n; i += i & -i) tree[i] += val;
+        }
+
+        T pre(int i) const {
+            T res = 0;
+            for (; i > 0; i -= i & -i) res += tree[i];
+            return res;
+        }
+
+        T query(int l, int r) const {
+            return l > r ? T{} : pre(r) - pre(l - 1);
+        }
+
+        // 頻率非負、k >= 1。找不到回傳 n + 1。
+        int kth(T k) const {
+            int i = 0;
+            for (int b = high_bit; b; b >>= 1) {
+                int nxt = i | b;
+                if (nxt <= n && tree[nxt] < k) {
+                    k -= tree[nxt];
+                    i = nxt;
+                }
+            }
+            return i + 1;
+        }
+    };
+    ```
+
+[原模板來源](https://leetcode.cn/circle/discuss/mOr1u6/)
+
+原陣列若使用 0-based，下標在呼叫時轉換一次。
 
 ```cpp
-// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
-// 根据题目用 FenwickTree<int> t(n) 或者 FenwickTree<long long> t(n) 初始化
-
-#define bit_idx(i) (i + 1)
-
-template<typename T>
-class FenwickTree {
-    vector<T> tree;
-    const int high_bit;
-    int n;
-public:
-    // input range [0, n - 1]，size = n
-    // 如果要開值域為 mx 的 BIT，宣告 FenwickTree<> t(bit_idx(mx))
-    // 使用下标 1 到 n
-    FenwickTree(int n) : 
-        n(n), 
-        tree(n + 1), 
-        high_bit(1 << (bit_width(1u * n) - 1)) {}
-    
-    // a[i] 增加 val
-    // 1 <= i <= n
-    // 时间复杂度 O(log n)
-    void update(int i, T val) {
-        for (; i < tree.size(); i += i & -i) {
-            tree[i] += val;
-        }
-    }
-
-    // 求前缀和 a[1] + ... + a[i]
-    // 1 <= i <= n
-    // 时间复杂度 O(log n)
-    T pre(int i) const {
-        T res = 0;
-        for (; i > 0; i -= (i & -i)) {
-            res += tree[i];
-        }
-        return res;
-    }
-    // 求區間
-    // 0 <= l <= r <= n - 1
-    // 时间复杂度 O(log n)
-    //usage: [l, r] -> query(l, r)
-    T query(int l, int r) const {
-        if (r < l) {
-            return 0;
-        }
-        return pre(r) - pre(l - 1);
-    }
-    // 返回第 k 小的数（k 从 1 开始）
-    // 二分前綴和小於 k 的位置，回傳 i + 1
-    // 找不到第 k 小，回傳 n + 1
-    int kth(int k) const {
-        int i = 0;
-        for (int b = high_bit; b > 0; b >>= 1) {
-            int nxt = i | b;
-            if (nxt < tree.size() && tree[nxt] < k) {
-                k -= tree[nxt];
-                i = nxt;
-            }
-        }
-        return i + 1;
-    }
-};
+FenwickTree<long long> t(n);
+t.update(bit_idx(i), val);
+auto s = t.query(bit_idx(l), bit_idx(r));
 ```
 
-## 樹狀陣列上二分求第 k 小與前 k 小的和 {#bit-kth}
+若值域是 $[0,mx]$，開 `FenwickTree<int> t(bit_idx(mx));`。
+
+!!! warning "下標 0"
+    `pre(0)` 回傳 0。`update(0, val)` 會因為 lowbit 為 0 而無窮迴圈。
+
+## 4. 區間修改、單點查詢 {#bit-diff}
+
+令 $a_0=0$，定義 $d_i=a_i-a_{i-1}$。對 $[l,r]$ 加上 $v$，區間內相鄰兩項同時增加，差值不變。只需修改 $d_l$ 和 $d_{r+1}$。
+
+例如對 $[2,4]$ 加 3。
+
+| i | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| 原陣列 | 1 | 2 | 3 | 4 | 5 |
+| 原差分 | 1 | 1 | 1 | 1 | 1 |
+| 修改後差分 | 1 | **4** | 1 | 1 | **−2** |
+| 修改後陣列 | 1 | 5 | 6 | 7 | 5 |
+
+由 $a_i=\sum_{j=1}^i d_j$，兩次單點修改、一次前綴查詢即可。
+
+```cpp
+FenwickTree<long long> t(n);
+t.update(l, val);
+t.update(r + 1, -val); // r == n 時自然跳過
+auto delta = t.pre(i);
+```
+
+若 BIT 從零開始，只記錄修改量，查詢原陣列更新後的值要用 `a[i] + delta`。若已將初始差分存進 BIT，直接取 `t.pre(i)`。
+
+## 5. 區間修改、區間查詢 {#bit-range}
+
+### 差分的二次前綴和
+
+要算前 4 項的和，先看每個 $d_j$ 出現幾次。
+
+$$
+\begin{aligned}
+a_1&=d_1\\
+a_2&=d_1+d_2\\
+a_3&=d_1+d_2+d_3\\
+a_4&=d_1+d_2+d_3+d_4\\
+S_4&=4d_1+3d_2+2d_3+d_4
+\end{aligned}
+$$
+
+$d_j$ 出現在 $a_j$ 到 $a_x$，共 $x-j+1$ 次。交換枚舉順序後，將查詢位置 $x$ 提出來。
+
+$$
+\begin{aligned}
+S_x&=\sum_{i=1}^x\sum_{j=1}^i d_j\\
+&=\sum_{j=1}^x(x-j+1)d_j\\
+&=(x+1)\underbrace{\sum_{j=1}^x d_j}_{F(x)}
+-\underbrace{\sum_{j=1}^x j\,d_j}_{G(x)}
+\end{aligned}
+$$
+
+### 同一次遍歷維護 f 和 g
+
+`f` 維護 $d_i$，`g` 維護 $i\cdot d_i$。兩者更新、查詢的路徑相同，可以共用迴圈，最後回傳 $(x+1)F(x)-G(x)$。
+
+**加權用的是原始差分位置。** 修改 $d_5$ 時，雖然會經過節點 5、6、8，三處的 `g` 都要加上 `5 * val`，所以進迴圈前先算好 `iv`。
+
+??? example "C++20 · RangeFenwickTree 完整模板"
+
+    ```cpp
+    template<typename T>
+    class RangeFenwickTree {
+        vector<T> f, g;
+        int n;
+
+        void add(int i, T val) {
+            T iv = i * val; // 固定原始差分位置
+            for (; i <= n; i += i & -i) {
+                f[i] += val;
+                g[i] += iv;
+            }
+        }
+
+    public:
+        explicit RangeFenwickTree(int n) : f(n + 1), g(n + 1), n(n) {}
+
+        void update(int l, int r, T val) {
+            add(l, val);
+            add(r + 1, -val);
+        }
+
+        T pre(int i) const {
+            T s = 0, t = 0;
+            int x = i;
+            for (; i > 0; i -= i & -i) {
+                s += f[i];
+                t += g[i];
+            }
+            return (x + 1) * s - t;
+        }
+
+        T query(int l, int r) const {
+            return l > r ? T{} : pre(r) - pre(l - 1);
+        }
+    };
+    ```
+
+```cpp
+RangeFenwickTree<long long> t(n); // 初始全為 0
+t.update(l, r, val);
+auto s = t.query(l, r);
+auto x = t.query(i, i);
+```
+
+### Weekly Contest 534 Q4
+
+以 [Logtrick](../greedy/logtrick.md#and-gcd) 同時維護 AND 和 GCD。固定右端點 `i`，每找到一段合法左端點 `[L, R)` 就整段加一。將 Query 按右端點排序，更新完再回答右端點為 `i` 的查詢。
+
+```cpp
+// 原陣列 0-based，BIT 1-based
+t.update(L + 1, R, 1);              // [L, R)
+ans[id] = t.query(l + 1, i + 1);   // [l, i]
+```
+
+BIT 第 `j + 1` 格對應以 `j` 起頭、右端點 **小於等於 i** 的合法子陣列數量。查完要保留歷史貢獻，不做 rollback。
+
+## 6. 樹狀陣列上二分 {#bit-kth}
+
+### 值域 BIT
+
+把值當成下標，`pre(x)` 就是小於等於 $x$ 的元素個數。例如 `[1,2,2,4,4,4,6,8]`，直接用值域 $[1,8]$。
+
+| x | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 次數 | 1 | 2 | 0 | 3 | 0 | 1 | 0 | 1 |
+| 前綴和 | 1 | 3 | 3 | 6 | 6 | 7 | 7 | 8 |
+| tree | 1 | 3 | 0 | 6 | 0 | 1 | 0 | 8 |
+
+當各值的次數非負時，前綴和單調不減。第 $k$ 小就是累積次數第一次達到 $k$ 的位置。
+
+$$
+\min\{x\mid pre(x)\ge k\}=1+\max\{x\mid pre(x)<k\}
+$$
+
+直接二分下標，每輪再查一次前綴和，總共 $O(\log^2 n)$。
+
+```cpp
+int l = 0, r = n + 1;
+while (l + 1 < r) {
+    int m = (l + r) / 2;
+    (t.pre(m) < k ? l : r) = m;
+}
+return r;
+```
+
+### Binary Lifting {#bit-kth-jump}
+
+可以直接在 BIT 上找最後一個前綴和小於 $k$ 的位置。每個步長只讀一個節點，總共 $O(\log n)$。
+
+```cpp
+int kth(T k) const {
+    int i = 0;
+    for (int b = high_bit; b; b >>= 1) {
+        int nxt = i | b;
+        if (nxt <= n && tree[nxt] < k) {
+            k -= tree[nxt];
+            i = nxt;
+        }
+    }
+    return i + 1;
+}
+```
+
+每輪開始時 `i` 是 `2*b` 的倍數。`nxt = i | b` 等同 `i + b`，且 `lowbit(nxt) = b`，所以 `tree[nxt]` 剛好是下一段 $[i+1,i+b]$ 的次數。
+
+若 `nxt` 在範圍內且次數小於剩餘的 $k$，跳過整段並扣掉次數。**剛好等於 k 時也不能跳過**，第 k 小就在這段內。
+
+仍以上面的值域 BIT 找第 5 小。
+
+| b | i | nxt | 嘗試區間 | 次數 | 剩餘 k | 跳過 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8 | 0 | 8 | [1,8] | 8 | 5 | 否 |
+| 4 | 0 | 4 | [1,4] | 6 | 5 | 否 |
+| 2 | 0 | 2 | [1,2] | 3 | 5 → 2 | 是 |
+| 1 | 2 | 3 | [3,3] | 0 | 2 | 是 |
+
+最後 `i = 3`，回傳 `i + 1 = 4`。
+
+### 離散化與前 k 小的和
 
 將所有可能出現的值排序去重得到 `xs`。BIT 的第 `i` 格對應原值 `xs[i - 1]`，沿同一條路徑更新次數 `cnt` 和數值總和 `sum`。
 
-第 $k$ 小是累積次數第一次達到 $k$ 的值。各值的出現次數非負，故可以對次數前綴和二分。即使原值有負數也適用。
-
-### 為什麼可以直接跳過一段？ {#bit-kth-jump}
-
-從不超過值域大小的最大 2 的冪開始，每輪將步長 `b` 減半。此時 `i` 是 `2*b` 的倍數，所以 `nxt = i + b` 的 lowbit 恰好是 `b`，`cnt[nxt]` 剛好涵蓋下一段 `[i+1, nxt]`。
-
-* 若 `cnt[nxt] < k`，整段都在目標之前。扣掉這段的次數，累加 `sum[nxt]`，再令 `i = nxt`。
-* 若次數足夠，縮小步長繼續找。**等於 k 時也不能跳過**，第 k 小就在這段內。
+每次跳過整段，同時累加 `sum[nxt]`。判斷跳躍只看次數，原值可以是負數。
 
 以集合 `[1,2,2,4,4,4,6,8]` 求前 5 小的和。離散化後 `xs = [1,2,4,6,8]`。
+
+![離散化後用步長 4、2、1 找第 5 小，只跳過原值 1 和 2](./bit-kth.svg)
 
 | 步長 | 嘗試的 BIT 區間 | 區間次數 | 剩餘 k | 已累加的和 |
 | --- | --- | --- | --- | --- |
@@ -112,51 +305,53 @@ public:
 
 設 $V$ 為不同原值的個數。離散化後，插入、刪除、查詢皆為 $O(\log V)$。
 
-```cpp
-// C++20。初始化時傳入所有可能出現的值，初始集合為空。
-class OrderStatisticBIT {
-    vector<int> xs, cnt;
-    vector<long long> sum;
+??? example "C++20 · OrderStatisticBIT 完整模板"
 
-    // 回傳第 k 小的原值、前 k 小的和。要求 1 <= k <= 集合大小。
-    pair<int, long long> select_k(int k) const {
-        int i = 0;
-        long long s = 0;
-        for (int b = bit_floor((unsigned)xs.size()); b; b >>= 1) {
-            int nxt = i + b;
-            if (nxt < (int)cnt.size() && cnt[nxt] < k) {
-                k -= cnt[nxt];
-                s += sum[nxt];
-                i = nxt;
+    ```cpp
+    // C++20。初始化時傳入所有可能出現的值，初始集合為空。
+    class OrderStatisticBIT {
+        vector<int> xs, cnt;
+        vector<long long> sum;
+
+        // 回傳第 k 小的原值、前 k 小的和。要求 1 <= k <= 集合大小。
+        pair<int, long long> select_k(int k) const {
+            int i = 0;
+            long long s = 0;
+            for (int b = bit_floor((unsigned)xs.size()); b; b >>= 1) {
+                int nxt = i + b;
+                if (nxt < (int)cnt.size() && cnt[nxt] < k) {
+                    k -= cnt[nxt];
+                    s += sum[nxt];
+                    i = nxt;
+                }
+            }
+            // BIT 的第 i+1 格對應 xs[i]，還需取 k 個相同的值。
+            return {xs[i], s + 1LL * xs[i] * k};
+        }
+
+    public:
+        explicit OrderStatisticBIT(vector<int> values) : xs(move(values)) {
+            sort(xs.begin(), xs.end());
+            xs.erase(unique(xs.begin(), xs.end()), xs.end());
+            cnt.resize(xs.size() + 1);
+            sum.resize(xs.size() + 1);
+        }
+
+        // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
+        void update(int x, int delta) {
+            int i = lower_bound(xs.begin(), xs.end(), x) - xs.begin() + 1;
+            for (; i < (int)cnt.size(); i += i & -i) {
+                cnt[i] += delta;
+                sum[i] += 1LL * delta * x;
             }
         }
-        // BIT 的第 i+1 格對應 xs[i]，還需取 k 個相同的值。
-        return {xs[i], s + 1LL * xs[i] * k};
-    }
 
-public:
-    explicit OrderStatisticBIT(vector<int> values) : xs(move(values)) {
-        sort(xs.begin(), xs.end());
-        xs.erase(unique(xs.begin(), xs.end()), xs.end());
-        cnt.resize(xs.size() + 1);
-        sum.resize(xs.size() + 1);
-    }
-
-    // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
-    void update(int x, int delta) {
-        int i = lower_bound(xs.begin(), xs.end(), x) - xs.begin() + 1;
-        for (; i < (int)cnt.size(); i += i & -i) {
-            cnt[i] += delta;
-            sum[i] += 1LL * delta * x;
+        int kth(int k) const { return select_k(k).first; }
+        long long pre_sum(int k) const {
+            return k == 0 ? 0 : select_k(k).second;
         }
-    }
-
-    int kth(int k) const { return select_k(k).first; }
-    long long pre_sum(int k) const {
-        return k == 0 ? 0 : select_k(k).second;
-    }
-};
-```
+    };
+    ```
 
 ```cpp
 OrderStatisticBIT t(nums);
@@ -166,3 +361,47 @@ t.update(nums[0], -1);
 ```
 
 應用見 [找中位數與絕對差總和](../conclusion/conclusion.md#_3)。
+
+
+### 常見操作
+
+設集合非空、大小為 $n$、總和為 $S$。`pre_sum(0) = 0`，其餘名次從 1 開始。
+
+| 操作 | 做法 |
+| --- | --- |
+| 第 k 小 | `kth(k)` |
+| 第 k 大 | `kth(n - k + 1)` |
+| 前 k 小的和 | `pre_sum(k)` |
+| 前 k 大的和 | `S - pre_sum(n - k)` |
+| 第 l 到 r 小的和 | `pre_sum(r) - pre_sum(l - 1)` |
+| 下中位數 | `kth((n + 1) / 2)` |
+| 上中位數 | `kth(n / 2 + 1)` |
+
+## 7. 常見應用
+
+### 逆序對
+
+由左往右遍歷，第 `i` 個位置之前有 `i` 個元素。扣掉小於等於目前值的個數，剩下的就是以 `i` 結尾的逆序對數。
+
+```cpp
+FenwickTree<int> t(V); // V 為離散化後不同值的個數
+long long ans = 0;
+for (int i = 0; i < n; ++i) {
+    int x = ranks[i]; // 1-based，相等的值用相同排名
+    ans += i - t.pre(x);
+    t.update(x, 1);
+}
+```
+
+### 值域統計
+
+已插入 $m$ 個元素，以下的 $x,l,r$ 都是 1-based 值域下標。
+
+| 條件 | 個數 |
+| --- | --- |
+| $<x$ | `t.pre(x - 1)` |
+| $\le x$ | `t.pre(x)` |
+| $>x$ | `m - t.pre(x)` |
+| $\ge x$ | `m - t.pre(x - 1)` |
+| $=x$ | `t.query(x, x)` |
+| $[l,r]$ | `t.query(l, r)` |
