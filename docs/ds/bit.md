@@ -1,4 +1,6 @@
-# Fenwick Tree / Binary Indexed Tree
+# Fenwick Tree｜原理與應用
+
+[查看四份 C++ 模板](bit_template.md)
 
 ## 1. 操作速查表
 
@@ -12,7 +14,7 @@
 
 表中 `ll` 為 `long long`，`n` 為原陣列長度，`V` 為值域大小，`sorted` 為排序去重後的原值陣列。詳見[初始化與下標轉換](#bit-index)。
 
-設 BIT 長度為 $n$，單次操作 $O(\log n)$，空間 $O(n)$。模板使用 C++20、`using namespace std;`，BIT 下標從 1 開始，區間為閉區間 $[l,r]$。
+設 BIT 長度為 $n$，單次操作 $O(\log n)$，空間 $O(n)$。BIT 下標從 1 開始，區間為閉區間 $[l,r]$。
 
 ## 2. 基本原理
 
@@ -70,49 +72,7 @@ t.query(l + 1, r);     // [l, r)，最後一項是 r - 1
 
 令 $S_i=\sum_{j=1}^i a_j$，則 $sum(l,r)=S_r-S_{l-1}$。
 
-??? example "C++20 · FenwickTree 完整模板"
-
-    ```cpp
-    #define bit_idx(i) ((i) + 1)
-
-    template<typename T>
-    class FenwickTree {
-        vector<T> tree;
-        const int hi_bit;
-    public:
-        explicit FenwickTree(int n) : tree(n + 1),
-            hi_bit(1 << (bit_width(1u * n) - 1)) {}
-
-        void update(int i, T val) {
-            for (; i < tree.size(); i += i & -i) tree[i] += val;
-        }
-
-        T pre(int i) const {
-            T res = 0;
-            for (; i > 0; i -= i & -i) res += tree[i];
-            return res;
-        }
-
-        T query(int l, int r) const {
-            return l > r ? T{} : pre(r) - pre(l - 1);
-        }
-
-        // 回傳第 k 小的 BIT 下標 i + 1。頻率非負、k >= 1，找不到回傳 n + 1。
-        int kth(T k) const {
-            int i = 0;
-            for (int b = hi_bit; b; b >>= 1) {
-                int nxt = i | b;
-                if (nxt < tree.size() && tree[nxt] < k) {
-                    k -= tree[nxt];
-                    i = nxt;
-                }
-            }
-            return i + 1;
-        }
-    };
-    ```
-
-[原模板來源](https://leetcode.cn/circle/discuss/mOr1u6/)
+[FenwickTree 完整模板](bit_template.md#bit-basic)
 
 原陣列若使用 0-based，下標在呼叫時轉換一次。
 
@@ -144,37 +104,7 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 
 第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
 
-??? example "C++20 / C++23 · DiffFenwickTree 完整模板"
-
-    ```cpp
-    template<typename T>
-    class DiffFenwickTree {
-        vector<T> tree;
-
-    public:
-        explicit DiffFenwickTree(int n) : tree(n + 1) {}
-
-        // d[i] += val
-        void add(int i, T val) {
-            for (; i < tree.size(); i += i & -i)
-                tree[i] += val;
-        }
-
-        // [l, r] 加上 val
-        void update(int l, int r, T val) {
-            add(l, val);
-            add(r + 1, -val);
-        }
-
-        // d[1] + ... + d[i]
-        T query(int i) const {
-            T res = 0;
-            for (; i > 0; i -= i & -i)
-                res += tree[i];
-            return res;
-        }
-    };
-    ```
+[DiffFenwickTree 完整模板](bit_template.md#bit-diff)
 
 以上表為例，先用 `add` 存入初始差分，之後用 `update` 修改區間。
 
@@ -232,44 +162,7 @@ $$
 !!! warning "加權項可能溢位"
     即使 `val` 放得進 `int`，`i * val` 和 `(x + 1) * s` 仍可能超過範圍。例如 $10^5 \times 10^5 = 10^{10}$。建議用 `RangeFenwickTree<long long>`，讓乘法和累加都使用 64 位元整數。
 
-??? example "C++20 · RangeFenwickTree 完整模板"
-
-    ```cpp
-    template<typename T>
-    class RangeFenwickTree {
-        vector<T> f, g;
-
-        void add(int i, T val) {
-            T iv = i * val; // 固定原始差分位置
-            for (; i < f.size(); i += i & -i) {
-                f[i] += val;
-                g[i] += iv;
-            }
-        }
-
-    public:
-        explicit RangeFenwickTree(int n) : f(n + 1), g(n + 1) {}
-
-        void update(int l, int r, T val) {
-            add(l, val);
-            add(r + 1, -val);
-        }
-
-        T pre(int i) const {
-            T s = 0, t = 0;
-            int x = i;
-            for (; i > 0; i -= i & -i) {
-                s += f[i];
-                t += g[i];
-            }
-            return (x + 1) * s - t;
-        }
-
-        T query(int l, int r) const {
-            return l > r ? T{} : pre(r) - pre(l - 1);
-        }
-    };
-    ```
+[RangeFenwickTree 完整模板](bit_template.md#bit-range)
 
 ```cpp
 RangeFenwickTree<long long> t(n + 1); // 預留 r + 1，初始全為 0
@@ -293,6 +186,8 @@ BIT 第 `j + 1` 格對應以 `j` 起頭、右端點 **小於等於 i** 的合法
 ## 6. 樹狀陣列上二分 {#bit-kth}
 
 ### 值域 BIT
+
+[查排名的模板](bit_template.md#bit-basic) · [查原值與前 k 小總和的模板](bit_template.md#bit-kth-code)
 
 | 模板 | `update` 的第一個參數 | `kth(k)` 回傳值 |
 | --- | --- | --- |
@@ -408,66 +303,13 @@ int kth(T k) const {
 
 結束時 `i = 2`，第 5 小是 `sorted[2] = 4`。三個 4 只取兩個，前 5 小的和為 $5+2\times 4=13$。
 
-### C++ 模板 {#bit-kth-code}
+### 離散化後的操作範例 {#bit-kth-code}
 
 設 $V$ 為不同原值的個數。離散化後，插入、刪除、查詢皆為 $O(\log V)$。
 
 建樹前，先把所有可能插入的值排序、去重，存入 `sorted`。BIT 持有它的參考，使用期間請保留這個陣列，並維持內容不變。
 
-??? example "C++20 / C++23 · OrderStatisticBIT 完整模板"
-
-    ```cpp
-    // 傳入已排序、去重的值域，初始集合為空。
-    class OrderStatisticBIT {
-        const vector<int>& sorted;
-        const int hi_bit;
-        vector<int> cnt;
-        vector<long long> sum;
-
-    public:
-        explicit OrderStatisticBIT(const vector<int>& sorted)
-            : sorted(sorted),
-              hi_bit(1 << (bit_width(sorted.size()) - 1)), // bit_width 填 BIT 最大有效下標，離散化後就是不同值的個數
-              cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
-
-        // i 為離散化後的排名（從 1 開始），插入用 +1，刪除用 -1。
-        void update(int i, int delta) {
-            int x = sorted[i - 1];
-            for (; i < cnt.size(); i += i & -i) {
-                cnt[i] += delta;
-                sum[i] += 1LL * delta * x;
-            }
-        }
-
-        // BIT 下標 i + 1 對應原值 sorted[i]，1 <= k <= 集合大小
-        int kth(int k) const {
-            int i = 0;
-            for (int b = hi_bit; b; b >>= 1) {
-                int nxt = i | b;
-                if (nxt < cnt.size() && cnt[nxt] < k) {
-                    k -= cnt[nxt];
-                    i = nxt;
-                }
-            }
-            return sorted[i];
-        }
-
-        // 前 k 小的和，0 <= k <= 集合大小
-        long long pre_sum(int k) const {
-            long long s = 0;
-            int i = 0;
-            for (int b = hi_bit; b; b >>= 1) {
-                int nxt = i | b;
-                if (nxt < cnt.size() && cnt[nxt] < k) {
-                    k -= cnt[nxt];
-                    s += sum[nxt];
-                    i = nxt;
-                }
-            }
-            return s + 1LL * sorted[i] * k;
-        }
-    };
-    ```
+[OrderStatisticBIT 完整模板](bit_template.md#bit-kth-code)
 
 ```cpp
 vector<int> sorted = nums;
