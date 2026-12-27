@@ -223,6 +223,12 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/ds/union_find/"/>
     </url>
     <url>
+        <loc>https://localhost:8000/ds/bit_template/</loc>
+        <lastmod>2026-12-27</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://localhost:8000/ds/bit_template/"/>
+    </url>
+    <url>
         <loc>https://localhost:8000/ds/seg_tree/dynamic_seg_tree/</loc>
         <lastmod>2026-12-27</lastmod>
         <changefreq>daily</changefreq>
