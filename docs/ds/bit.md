@@ -368,9 +368,9 @@ int hi_bit = 1 << (bit_width(V) - 1);
               hi_bit(1 << (bit_width(sorted.size()) - 1)), // bit_width 填 BIT 最大有效下標，離散化後就是不同值的個數
               cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 
-        // x 為原值。插入用 +1，刪除用 -1，刪除後次數不可為負。
-        void update(int x, int delta) {
-            int i = lower_bound(sorted.begin(), sorted.end(), x) - sorted.begin() + 1;
+        // i 為離散化後的排名（從 1 開始），插入用 +1，刪除用 -1。
+        void update(int i, int delta) {
+            int x = sorted[i - 1];
             for (; i < cnt.size(); i += i & -i) {
                 cnt[i] += delta;
                 sum[i] += 1LL * delta * x;
@@ -389,10 +389,14 @@ vector<int> sorted = nums;
 ranges::sort(sorted);
 sorted.erase(unique(sorted.begin(), sorted.end()), sorted.end());
 
+vector<int> ranks;
+for (int x : nums)
+    ranks.push_back(ranges::lower_bound(sorted, x) - sorted.begin() + 1);
+
 OrderStatisticBIT t(sorted);
-for (int x : nums) t.update(x, 1);
+for (int i : ranks) t.update(i, 1);
 int median = t.kth((nums.size() + 1) / 2); // 非空集合的下中位數
-t.update(nums[0], -1);
+t.update(ranks[0], -1);
 ```
 
 應用見 [找中位數與絕對差總和](../conclusion/conclusion.md#_3)。
