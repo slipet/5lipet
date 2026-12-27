@@ -310,22 +310,15 @@ int kth(T k) const {
 
 設 $V$ 為不同原值的個數。離散化後，插入、刪除、查詢皆為 $O(\log V)$。
 
-**初始化 hi_bit 時，先問「BIT 的有效下標是 1 到幾？」**
+**`hi_bit` 是 `kth` 的起始步長**，取不超過 BIT 最大有效下標的最大 2 的冪。
 
-若有效下標是 $[1,V]$，就用 `hi_bit = bit_floor(V)`，取不超過 $V$ 的最大 2 的冪。**記住，V 就是 BIT 最大的有效下標。** 第 0 格不算。
-
-以 `nums = [1,2,2,4,4,4,6,8]` 為例，同一組資料有兩種開法。
-
-| 建樹方式 | 有效下標 | 初始化 |
+| 值域 | BIT 下標 | 起始步長 |
 | --- | --- | --- |
-| 原值直接當下標，最大值為 8 | $[1,8]$ | `bit_floor(8) = 8` |
-| 離散化為 `sorted = [1,2,4,6,8]` | $[1,5]$ | `bit_floor(5) = 4` |
+| 原值從 1 開始 | `[1, mx]` | `bit_floor(mx)` |
+| 原值從 0 開始，下標加 1 | `[1, mx + 1]` | `bit_floor(mx + 1)` |
+| 排序去重後的排名 | `[1, sorted.size()]` | `bit_floor(sorted.size())` |
 
-一般 `FenwickTree(n)` 用建構子傳入的 `n`。若原值範圍是 $[0,mx]$，下標全部加一後變成 $[1,mx+1]$，所以傳入 `mx + 1`。
-
-`OrderStatisticBIT` 用去重後的 `sorted.size()`。例如 8 個元素只有 5 種值，找第 1 小或第 8 小都從 4 開始跳。插入、刪除只改變頻率，建樹時算一次即可。
-
-**邊界檢查**　若有 7 種值，`cnt.size() == 8` 包含第 0 格。有效下標只到 7，起始步長是 `bit_floor(7) = 4`。
+例如有 7 種不同的值，離散化後的排名為 1 到 7。`cnt` 多留了第 0 格，所以 `cnt.size() == 8`。初始化用 `bit_floor(7) = 4`，查詢時依序嘗試 4、2、1。
 
 ```cpp
 explicit OrderStatisticBIT(const vector<int>& sorted)
@@ -334,7 +327,7 @@ explicit OrderStatisticBIT(const vector<int>& sorted)
       cnt(sorted.size() + 1), sum(sorted.size() + 1) {}
 ```
 
-`sorted` 由呼叫端排序、去重，包含所有可能插入的值。BIT 只保存參考，不複製陣列。使用 BIT 期間要讓 `sorted` 保持有效且內容不變。
+建樹前，先把所有可能插入的值排序、去重，存入 `sorted`。BIT 持有它的參考，使用期間請保留這個陣列，並維持內容不變。
 
 ??? example "C++20 / C++23 · OrderStatisticBIT 完整模板"
 
