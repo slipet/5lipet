@@ -145,7 +145,9 @@ auto s = t.query(bit_idx(l), bit_idx(r));
 | 修改後差分 | 1 | **4** | 1 | 1 | **−2** |
 | 修改後陣列 | 1 | 5 | 6 | 7 | 5 |
 
-以下以 BIT 從零開始為例。第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
+以下兩種寫法都用 1-based 陣列 `a[1..n]`。第 4、5 節的差分 BIT 都多開一格，讓 `r == n` 時也能在 `n + 1` 記錄 `-val`。原陣列的查詢範圍仍是 `[1, n]`。
+
+**方法一：只記錄修改量**
 
 ```cpp
 FenwickTree<long long> t(n + 1);
@@ -154,6 +156,24 @@ t.update(r + 1, -val);
 auto delta = t.pre(i);
 auto value = a[i] + delta;
 ```
+
+**方法二：先存入初始差分**
+
+令 `a[0] = 0`，建樹時逐項加入 `a[j] - a[j - 1]`，耗時 $O(n\log n)$。
+
+```cpp
+FenwickTree<long long> t(n + 1);
+for (int j = 1; j <= n; ++j)
+    t.update(j, 1LL * a[j] - a[j - 1]);
+
+// [l, r] 加上 val
+t.update(l, val);
+t.update(r + 1, -val);
+
+auto value = t.pre(i); // 已包含原值 a[i]
+```
+
+以上表的第 3 項為例，方法一算出 `a[3] + 3 = 6`，方法二直接得到 `t.pre(3) = 6`。
 
 !!! warning "差分 BIT 的前綴和不一定單調"
     `kth` 需要前綴和單調不減。上例的差分為 `[1,4,1,1,-2]`，前綴和為 `[1,5,6,7,5]`，最後從 7 降到 5，因此不能直接用 `kth` 二分。
