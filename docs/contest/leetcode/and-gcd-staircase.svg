@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380">
+<title>固定右端點，AND 和 GCD 的取值由大到小排列</title>
+<rect width="760" height="380" fill="#17212f" rx="18"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#eff6ff"><text x="345" y="43">AND →</text><text x="20" y="199">GCD ↓</text></g>
+<rect x="122" y="77" width="584" height="260" fill="none" stroke="#9aaec6" stroke-width="2"/>
+<path d="M122 77 L180 129 H296 V181 H412 L470 233 H586 V285 H648 L706 337" fill="none" stroke="#ff7667" stroke-width="5.5" stroke-linejoin="round"/>
+<g fill="#ff7667"><circle cx="122" cy="77" r="7"/><circle cx="706" cy="337" r="7"/></g></svg>
