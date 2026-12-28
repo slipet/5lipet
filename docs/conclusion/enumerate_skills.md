@@ -167,15 +167,7 @@ $$ G = max_{j = 1}^{n}(gain_j) = max_{j = 1}^{n}max_{i = 1}^{n}(a_i + |j - i|)$$
 
 將 **連續相同的值** 視為一段，保留左端點就取每段第一筆，保留右端點就取每段最後一筆。
 
-以 [Logtrick](../greedy/logtrick.md#and-gcd) 為例，固定子陣列右端點 `i`，按左端點 `l` 遞增排列。這裡的 `L`、`R` 是同一組狀態對應的左端點範圍 `[L, R]`。
-
-```cpp
-struct Node {
-    pair<int, int> val; // AND, GCD
-    int l;
-};
-vector<Node> data;
-```
+以 [Logtrick](../greedy/logtrick.md#and-gcd) 為例，固定子陣列右端點 `i`，按左端點 `l` 遞增排列。同一個值對應的左端點範圍為 `[L, R]`。
 
 | 保留端點 | 狀態不同 | 狀態相同 | `ranges::unique` |
 | --- | --- | --- | --- |
@@ -184,31 +176,41 @@ vector<Node> data;
 
 **手寫迴圈**
 
-假設 `data` 非空，先保留第一筆，從 `m = 1` 開始。`data[m - 1]` 是目前這一段的代表，`data[m]` 是下一段的寫入位置。
+`or_left` 存的是 `{OR 值, l}`。先保留第一筆，從 `m = 1` 開始。比較 `j` 和 `j - 1` 判斷是否換段，`m` 指向下一個寫入位置。
 
 ```cpp
 // 保留左端點 L
 int m = 1;
-for (int j = 1; j < data.size(); ++j) {
-    if (data[j].val != data[m - 1].val)
-        data[m++] = data[j];
+for (int j = 1; j < or_left.size(); ++j) {
+    if (or_left[j].first != or_left[j - 1].first) {
+        or_left[m++] = or_left[j];
+    }
 }
-data.resize(m);
+or_left.resize(m);
 ```
 
 ```cpp
 // 保留右端點 R
 int m = 1;
-for (int j = 1; j < data.size(); ++j) {
-    if (data[j].val != data[m - 1].val)
-        data[m++] = data[j];
-    else
-        data[m - 1] = data[j];
+for (int j = 1; j < or_left.size(); ++j) {
+    if (or_left[j].first != or_left[j - 1].first) {
+        or_left[m++] = or_left[j];
+    } else {
+        or_left[m - 1] = or_left[j];
+    }
 }
-data.resize(m);
+or_left.resize(m);
 ```
 
 **C++20 / C++23 · `ranges::unique`**
+
+```cpp
+struct Node {
+    pair<int, int> val; // AND, GCD
+    int l;
+};
+vector<Node> data;
+```
 
 `ranges::unique` 保留遍歷時遇到的第一筆。用 `&Node::val` 指定比較欄位，反向遍歷就會先遇到右端點。
 
