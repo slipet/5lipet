@@ -175,6 +175,39 @@ for (int j = 1; j < or_left.size(); j++) {
 }
 ```
 
+**使用 `ranges::unique` 去重**
+
+以 [Logtrick](../greedy/logtrick.md#and-gcd) 為例，`data` 按左端點 `l` 遞增排列。
+
+```cpp
+struct Node {
+    pair<int, int> val; // AND, GCD
+    int l;
+};
+vector<Node> data;
+```
+
+`ranges::unique` 保留連續相同元素的第一筆。第三個參數 `&Node::val` 指定只比較 `(AND, GCD)`，忽略 `l`。
+
+**正向去重，保留最小左端點 L**
+
+```cpp
+auto tail = ranges::unique(data, {}, &Node::val);
+data.erase(tail.begin(), data.end());
+```
+
+**反向去重，保留最大左端點 R**
+
+```cpp
+auto tail = ranges::unique(data | views::reverse, {}, &Node::val);
+data.erase(data.begin(), tail.begin().base());
+```
+
+| 去重方向 | 保留端點 | 枚舉方向 |
+| --- | --- | --- |
+| 正向 | 最小左端點 L | 從右往左 |
+| 反向 | 最大左端點 R | 從左往右 |
+
 ### Abel 求和
 
 \[
