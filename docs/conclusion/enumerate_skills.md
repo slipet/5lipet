@@ -176,33 +176,7 @@ $$ G = max_{j = 1}^{n}(gain_j) = max_{j = 1}^{n}max_{i = 1}^{n}(a_i + |j - i|)$$
 
 **手寫迴圈**
 
-`or_left` 存的是 `{OR 值, l}`。先保留第一筆，從 `m = 1` 開始。比較 `j` 和 `j - 1` 判斷是否換段，`m` 指向下一個寫入位置。
-
-```cpp
-// 保留左端點 L
-int m = 1;
-for (int j = 1; j < or_left.size(); ++j) {
-    if (or_left[j].first != or_left[j - 1].first) {
-        or_left[m++] = or_left[j];
-    }
-}
-or_left.resize(m);
-```
-
-```cpp
-// 保留右端點 R
-int m = 1;
-for (int j = 1; j < or_left.size(); ++j) {
-    if (or_left[j].first != or_left[j - 1].first) {
-        or_left[m++] = or_left[j];
-    } else {
-        or_left[m - 1] = or_left[j];
-    }
-}
-or_left.resize(m);
-```
-
-**C++20 / C++23 · `ranges::unique`**
+`data` 按 `l` 遞增排列，去重時只比較 `val`。先保留第一筆，從 `m = 1` 開始。比較 `j` 和 `j - 1` 判斷是否換段，`m` 指向下一個寫入位置。
 
 ```cpp
 struct Node {
@@ -210,7 +184,33 @@ struct Node {
     int l;
 };
 vector<Node> data;
+
+// ... 填入資料，假設 data 非空
+
+// 保留左端點 L
+int m = 1;
+for (int j = 1; j < data.size(); ++j) {
+    if (data[j].val != data[j - 1].val) {
+        data[m++] = data[j];
+    }
+}
+data.resize(m);
 ```
+
+```cpp
+// 保留右端點 R
+int m = 1;
+for (int j = 1; j < data.size(); ++j) {
+    if (data[j].val != data[j - 1].val) {
+        data[m++] = data[j];
+    } else {
+        data[m - 1] = data[j];
+    }
+}
+data.resize(m);
+```
+
+**C++20 / C++23 · `ranges::unique`**
 
 `ranges::unique` 保留遍歷時遇到的第一筆。用 `&Node::val` 指定比較欄位，反向遍歷就會先遇到右端點。
 
