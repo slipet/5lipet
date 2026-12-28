@@ -163,21 +163,11 @@ $$ G = max_{j = 1}^{n}(gain_j) = max_{j = 1}^{n}max_{i = 1}^{n}(a_i + |j - i|)$$
     接著再利用 k 去計算符合題目限制的要求。
 
 
-### 原地去重（相同或值只保留最左边的）
+### 原地去重：保留左端點或右端點 {#_5}
 
-```cpp
-// 原理见力扣 26. 删除有序数组中的重复项
-int m = 1;
-for (int j = 1; j < or_left.size(); j++) {
-    if (or_left[j].first != or_left[j - 1].first) {
-        or_left[m++] = or_left[j];
-    }
-}
-```
+將**連續相同的值**視為一段，保留左端點就取每段第一筆，保留右端點就取每段最後一筆。
 
-**使用 `ranges::unique` 去重**
-
-以 [Logtrick](../greedy/logtrick.md#and-gcd) 為例，`data` 按左端點 `l` 遞增排列。
+以 [Logtrick](../greedy/logtrick.md#and-gcd) 為例，固定子陣列右端點 `i`，按左端點 `l` 遞增排列。這裡的 `L`、`R` 是同一組狀態對應的左端點範圍 `[L, R]`。
 
 ```cpp
 struct Node {
@@ -187,26 +177,52 @@ struct Node {
 vector<Node> data;
 ```
 
-`ranges::unique` 保留連續相同元素的第一筆。第三個參數 `&Node::val` 指定只比較 `(AND, GCD)`，忽略 `l`。
+| 保留端點 | 手寫迴圈（由左往右） | `ranges::unique` |
+| --- | --- | --- |
+| 左端點 L | 和前一筆不同就保留 | 正向 |
+| 右端點 R | 和後一筆不同就保留 | 反向 |
 
-**正向去重，保留最小左端點 L**
+**手寫迴圈**
+
+兩種寫法都從左往右掃，`m` 指向下一個寫入位置。只比較 `val`，整筆搬移才能保留對應的 `l`。
 
 ```cpp
+// 保留左端點 L
+int m = 0;
+for (int j = 0; j < data.size(); ++j) {
+    if (j == 0 || data[j].val != data[j - 1].val)
+        data[m++] = data[j];
+}
+data.resize(m);
+```
+
+```cpp
+// 保留右端點 R
+int m = 0;
+for (int j = 0; j < data.size(); ++j) {
+    if (j + 1 == data.size() || data[j].val != data[j + 1].val)
+        data[m++] = data[j];
+}
+data.resize(m);
+```
+
+**C++20 / C++23 · `ranges::unique`**
+
+`ranges::unique` 保留遍歷時遇到的第一筆。用 `&Node::val` 指定比較欄位，反向遍歷就會先遇到右端點。
+
+```cpp
+// 保留左端點 L
 auto tail = ranges::unique(data, {}, &Node::val);
 data.erase(tail.begin(), data.end());
 ```
 
-**反向去重，保留最大左端點 R**
-
 ```cpp
+// 保留右端點 R
 auto tail = ranges::unique(data | views::reverse, {}, &Node::val);
 data.erase(data.begin(), tail.begin().base());
 ```
 
-| 去重方向 | 保留端點 | 枚舉方向 |
-| --- | --- | --- |
-| 正向 | 最小左端點 L | 從右往左 |
-| 反向 | 最大左端點 R | 從左往右 |
+反向去重後，保留的資料集中在原陣列尾端。用 `.base()` 轉回正向迭代器，刪除前面多餘的部分。
 
 ### Abel 求和
 
