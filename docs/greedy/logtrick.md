@@ -214,25 +214,4 @@ for (int i = 0; i < nums.size(); ++i) {
 }
 ```
 
-### 使用 `ranges::unique` 去重 {#ranges-unique}
-
-`ranges::unique` 保留連續相同元素的第一筆。第三個參數 `&Node::val` 指定只比較 `(AND, GCD)`，忽略 `l`。
-
-#### 正向去重，保留最小左端點 L
-
-```cpp
-auto tail = ranges::unique(data, {}, &Node::val);
-data.erase(tail.begin(), data.end());
-```
-
-#### 反向去重，保留最大左端點 R
-
-```cpp
-auto tail = ranges::unique(data | views::reverse, {}, &Node::val);
-data.erase(data.begin(), tail.begin().base());
-```
-
-| 去重方向 | 保留端點 | 枚舉方向 |
-| --- | --- | --- |
-| 正向 | 最小左端點 L | 從右往左 |
-| 反向 | 最大左端點 R | 從左往右 |
+[使用 `ranges::unique` 正向與反向去重](../conclusion/enumerate_skills.md#_5){#ranges-unique}
