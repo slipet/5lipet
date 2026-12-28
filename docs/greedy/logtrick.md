@@ -151,126 +151,88 @@ long long maxGCDScore(vector<int>& nums, int k) {
 
 * [和与乘积](https://www.dotcpp.com/oj/problem2622.html)
 
-## 同時維護 AND 和 GCD
+## 同時維護 AND 和 GCD {#and-gcd}
 
-Weekly Contest 534 Q3 要統計有多少個子陣列滿足 `AND == GCD`。固定右端點 $r$，對每個左端點 $l$，直接記錄同一段 $[l,r]$ 的 `(AND, GCD)`。兩者只要有一個改變，就開新的一段。
+當多個狀態都隨著同一個變數單調變化時，可以嘗試一起維護。
 
-### 把每一組 (AND, GCD) 畫成一個點
+例如 [Weekly Contest 534 Q3](../contest/leetcode/2026_S4.md#weekly-contest-534)，求滿足 AND = GCD 的子陣列數量。
 
-以 `nums = [1,2,6,4,4,12,28]` 為例，下標從 0 開始。固定 `r = 6`，讓 `l` 從 6 往左移到 0。圖中兩軸只列出實際出現的值，AND 往右遞減，GCD 往下遞減。
+### 狀態數量
 
-![固定右端點 6，左端點向左移動時，AND 和 GCD 在格點上走出向右下的階梯。](./and-gcd-path.svg)
+固定右端點，將左端點不斷往左移動。將 AND、GCD 的不同取值由大到小排列，分別作為橫軸與縱軸。
 
-| 左端點 l | 新加入的值 | (AND, GCD) | 移動方向 |
-| --- | --- | --- | --- |
-| 6 | 28 | (28, 28) | 起點 |
-| 5 | 12 | (12, 4) | ↘ 兩者都變小 |
-| 4 | 4 | (4, 4) | → 只有 AND 變小 |
-| 3 | 4 | (4, 4) | 停在原地 |
-| 2 | 6 | (4, 2) | ↓ 只有 GCD 變小 |
-| 1 | 2 | (0, 2) | → 只有 AND 變小 |
-| 0 | 1 | (0, 1) | ↓ 只有 GCD 變小 |
+![AND、GCD 狀態變化](../contest/leetcode/and-gcd-staircase.svg)
 
-**去重時比較相鄰兩個點，計算答案時比較同一個點的兩個值。**
+設 $V=\max(nums)$，陣列元素皆為正整數。
 
-* `l = 4` 和 `l = 3` 都落在 `(4,4)`，可以合併，對應的左端點區間為 `[3,5)`。因為 $4=4$，這一段貢獻 $5-3=2$。
-* `l = 2` 時 AND 仍為 4，但 GCD 變成 2，必須另開一段。若只看 AND 就會多算一個。
-* 再加上起點 `(28,28)`，以 6 結尾的合法子陣列共有 3 個，即 `[3,6]`、`[4,6]`、`[6,6]`。
+* AND 每次變化至少減少一個 1 bit，共有 $m=O(\log V)$ 種取值。
+* GCD 每次變化至少減半，共有 $k=O(\log V)$ 種取值。
 
-### 為什麼最多只有 m + k − 1 個狀態？
-
-假設 AND 有 $m$ 種值，GCD 有 $k$ 種值。左端點向左移時，兩者都不會變大，因此路徑不會往回走。
-
-從左上角到右下角，水平方向最多走 $m-1$ 格，垂直方向最多走 $k-1$ 格。斜走一步同時用掉一格水平和一格垂直距離，卻只新增一個狀態。加上起點，不同狀態數 $N$ 的上界為
+狀態只能往右、往下或往右下移動。最多向右移動 $m-1$ 格、向下移動 $k-1$ 格，加上初始狀態，合併後的狀態數 $N$ 滿足
 
 $$
-\boxed{N\le 1+(m-1)+(k-1)=m+k-1}
+\boxed{N\le (m-1)+(k-1)+1=m+k-1=O(\log V)}
 $$
-
-圖中 $m=k=4$，最多 7 個狀態。第一步斜走，少經過一個點，所以實際只有 6 個。停在原地只會增加該狀態對應的左端點數量。
-
-設陣列元素皆為正整數，$V=\max(nums)$。AND 每次改變至少清掉一個 1 bit，GCD 每次改變都成為原值的真因數，至多剩一半。兩者各自只會改變 $O(\log V)$ 次，合併後仍是 $O(\log V)$ 個狀態。
-
-### 右端點往右移時怎麼更新？
-
-圖中固定 `r`、往左枚舉 `l` 是為了看出狀態數上界。實作時由左往右枚舉 `r`，沿用上一輪壓縮好的區間。
-
-若一整段左端點的狀態都是 `(a,g)`，加入右端點 `x = nums[r]` 後，整段都變成 `(a & x, gcd(g,x))`，原本合併的區間不會分裂。再加入單獨一個 `x` 的狀態 `(x,x)`，把更新後相鄰且相同的狀態合併即可。
 
 ### C++ 模板
 
-`l` 記錄該段最小左端點。下一段的起點就是這一段的右界（不含），最後一段用 `r + 1`。
+固定右端點 `i`，維護每組 `(AND, GCD)` 對應的最小左端點。
 
 ```cpp
-long long countSubarrays(vector<int>& nums) {
-    struct Node {
-        int a, g, l;
-    };
-    vector<Node> seg;
-    long long ans = 0;
-    for (int r = 0; r < nums.size(); ++r) {
-        int x = nums[r];
-        for (auto& [a, g, l] : seg) {
-            a &= x;
-            g = gcd(g, x);
-        }
-        seg.push_back({x, x, r});
+using pii = pair<int, int>;
 
-        // 只合併相鄰且兩個值都相同的段，保留最小左端點
-        seg.erase(unique(seg.begin(), seg.end(), [](const Node& u, const Node& v) {
-            return u.a == v.a && u.g == v.g;
-        }), seg.end());
+struct Node {
+    pii val; // AND, GCD
+    int l;
+};
 
-        for (int j = 0; j < seg.size(); ++j) {
-            auto [a, g, l] = seg[j];
-            int end = j + 1 < seg.size() ? seg[j + 1].l : r + 1;
-            if (a == g) ans += end - l; // 左端點落在 [l, end)
-        }
+vector<Node> data;
+long long ans = 0;
+
+for (int i = 0; i < nums.size(); ++i) {
+    int x = nums[i];
+
+    for (auto &[val, l] : data) {
+        auto &[a, g] = val;
+        a &= x;
+        g = gcd(g, x);
     }
-    return ans;
+    data.emplace_back(pii{x, x}, i);
+
+    // 相鄰狀態去重，保留最小左端點
+    auto tail = ranges::unique(data, {}, &Node::val);
+    data.erase(tail.begin(), data.end());
+
+    // 左端點區間 [L, R)
+    int R = i + 1;
+    for (int j = (int)data.size() - 1; j >= 0; --j) {
+        auto &[val, L] = data[j];
+        auto &[a, g] = val;
+        if (a == g) ans += R - L;
+        R = L;
+    }
 }
 ```
 
-### 用 `ranges::unique` 依多個欄位去重 {#ranges-unique}
+### 使用 `ranges::unique` 去重 {#ranges-unique}
 
-固定子陣列右端點 `i`，用 `vector<array<int, 3>> data` 存 `{AND, GCD, l}`，依左端點 `l` 由小到大排列。以下的 `[L, R]` 表示同一組 `(AND, GCD)` 對應的 **左端點範圍**。
+`ranges::unique` 保留連續相同元素的第一筆。第三個參數 `&Node::val` 指定只比較 `(AND, GCD)`，忽略 `l`。
 
-`ranges::unique` 只保留每組連續相同的第一筆。用第三個參數（projection）取出 `(AND, GCD)` 比較，忽略 `l`。**正向去重保留 L，反向去重保留 R**，兩種寫法擇一。
-
-#### 保留左端點 L
+#### 正向去重，保留最小左端點 L
 
 ```cpp
-data.erase(ranges::unique(data, {}, [](auto& a) {
-    return pair{a[0], a[1]};
-}).begin(), data.end());
-
-for (int j = 0; j < data.size(); ++j) {
-    int L = data[j][2];
-    int R = j + 1 < data.size() ? data[j + 1][2] - 1 : i;
-    // [L, R]
-}
+auto tail = ranges::unique(data, {}, &Node::val);
+data.erase(tail.begin(), data.end());
 ```
 
-#### 保留右端點 R
+#### 反向去重，保留最大左端點 R
 
 ```cpp
-auto tail = ranges::unique(data | views::reverse, {}, [](auto& a) {
-    return pair{a[0], a[1]};
-});
+auto tail = ranges::unique(data | views::reverse, {}, &Node::val);
 data.erase(data.begin(), tail.begin().base());
-
-for (int j = 0; j < data.size(); ++j) {
-    int L = j == 0 ? 0 : data[j - 1][2] + 1;
-    int R = data[j][2];
-    // [L, R]
-}
 ```
 
-反向去重時，保留的元素會集中在原陣列的後面，所以用 `.base()` 轉回正向迭代器，刪掉前面多餘的元素。
-
-以上面的 `nums = [1, 3, 3, 7]`、`i = 3` 為例，`(3, 1)` 對應的左端點範圍是 `[1, 2]`。
-
-| 去重方向 | 保留的資料 | 怎麼還原區間 |
+| 去重方向 | 保留端點 | 枚舉方向 |
 | --- | --- | --- |
-| 正向 | `{3, 1, 1}` | 下一段從 3 開始，所以 `R = 3 - 1 = 2` |
-| 反向 | `{3, 1, 2}` | 上一段在 0 結束，所以 `L = 0 + 1 = 1` |
+| 正向 | 最小左端點 L | 從右往左 |
+| 反向 | 最大左端點 R | 從左往右 |
