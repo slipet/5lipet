@@ -177,20 +177,20 @@ struct Node {
 vector<Node> data;
 ```
 
-| 保留端點 | 手寫迴圈（由左往右） | `ranges::unique` |
-| --- | --- | --- |
-| 左端點 L | 和前一筆不同就保留 | 正向 |
-| 右端點 R | 和後一筆不同就保留 | 反向 |
+| 保留端點 | 狀態不同 | 狀態相同 | `ranges::unique` |
+| --- | --- | --- | --- |
+| 左端點 L | 新增 | 忽略，保留第一筆 | 正向 |
+| 右端點 R | 新增 | 覆蓋，保留最後一筆 | 反向 |
 
 **手寫迴圈**
 
-兩種寫法都從左往右掃，`m` 指向下一個寫入位置。只比較 `val`，整筆搬移才能保留對應的 `l`。
+假設 `data` 非空，先保留第一筆，從 `m = 1` 開始。`data[m - 1]` 是目前這一段的代表，`data[m]` 是下一段的寫入位置。
 
 ```cpp
 // 保留左端點 L
-int m = 0;
-for (int j = 0; j < data.size(); ++j) {
-    if (j == 0 || data[j].val != data[j - 1].val)
+int m = 1;
+for (int j = 1; j < data.size(); ++j) {
+    if (data[j].val != data[m - 1].val)
         data[m++] = data[j];
 }
 data.resize(m);
@@ -198,10 +198,12 @@ data.resize(m);
 
 ```cpp
 // 保留右端點 R
-int m = 0;
-for (int j = 0; j < data.size(); ++j) {
-    if (j + 1 == data.size() || data[j].val != data[j + 1].val)
+int m = 1;
+for (int j = 1; j < data.size(); ++j) {
+    if (data[j].val != data[m - 1].val)
         data[m++] = data[j];
+    else
+        data[m - 1] = data[j];
 }
 data.resize(m);
 ```
