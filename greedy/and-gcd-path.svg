@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="592" viewBox="0 0 880 592" font-family="Arial, Noto Sans CJK TC, sans-serif" text-anchor="middle">
+<title>固定 r = 6，左端點從 6 移到 0，AND 與 GCD 的六個不同狀態</title>
+<desc>從 (28,28) 依序到 (12,4)、(4,4)、(4,2)、(0,2)、(0,1)。左端點 4 和 3 重合。</desc>
+<rect width="880" height="592" rx="22" fill="#11243b"/><text x="95" y="51" font-size="22" font-weight="600" fill="#b7c7dd">nums</text>
+<rect x="163" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="197" y="51" font-size="23" font-weight="700" fill="#f3f7fe">1</text>
+<rect x="240" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="274" y="51" font-size="23" font-weight="700" fill="#f3f7fe">2</text>
+<rect x="317" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="351" y="51" font-size="23" font-weight="700" fill="#f3f7fe">6</text>
+<rect x="394" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="428" y="51" font-size="23" font-weight="700" fill="#f3f7fe">4</text>
+<rect x="471" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="505" y="51" font-size="23" font-weight="700" fill="#f3f7fe">4</text>
+<rect x="548" y="19" width="68" height="48" rx="9" fill="#253e5b"/><text x="582" y="51" font-size="23" font-weight="700" fill="#f3f7fe">12</text>
+<rect x="625" y="19" width="68" height="48" rx="9" fill="#60e0c3"/><text x="659" y="51" font-size="23" font-weight="700" fill="#11243b">28</text>
+<text x="772" y="51" font-size="22" font-weight="700" fill="#60e0c3">r = 6</text>
+<path d="M36 85L844 85" stroke="#34506b" stroke-width="1"/><text x="82" y="132" font-size="20" font-weight="700" fill="#b7c7dd">AND →</text>
+<text x="55" y="190" font-size="20" font-weight="700" fill="#b7c7dd">GCD ↓</text>
+<text x="195" y="133" font-size="23" font-weight="700" fill="#f3f7fe">28</text>
+<text x="128" y="190" font-size="23" font-weight="700" fill="#f3f7fe">28</text>
+<path d="M195 157L195 518" stroke="#39516d" stroke-width="1"/><path d="M167 183L820 183" stroke="#39516d" stroke-width="1"/><circle cx="195" cy="183" r="4" fill="#607894"/><circle cx="195" cy="288" r="4" fill="#607894"/><circle cx="195" cy="393" r="4" fill="#607894"/><circle cx="195" cy="498" r="4" fill="#607894"/><text x="380" y="133" font-size="23" font-weight="700" fill="#f3f7fe">12</text>
+<text x="128" y="295" font-size="23" font-weight="700" fill="#f3f7fe">4</text>
+<path d="M380 157L380 518" stroke="#39516d" stroke-width="1"/><path d="M167 288L820 288" stroke="#39516d" stroke-width="1"/><circle cx="380" cy="183" r="4" fill="#607894"/><circle cx="380" cy="288" r="4" fill="#607894"/><circle cx="380" cy="393" r="4" fill="#607894"/><circle cx="380" cy="498" r="4" fill="#607894"/><text x="565" y="133" font-size="23" font-weight="700" fill="#f3f7fe">4</text>
+<text x="128" y="400" font-size="23" font-weight="700" fill="#f3f7fe">2</text>
+<path d="M565 157L565 518" stroke="#39516d" stroke-width="1"/><path d="M167 393L820 393" stroke="#39516d" stroke-width="1"/><circle cx="565" cy="183" r="4" fill="#607894"/><circle cx="565" cy="288" r="4" fill="#607894"/><circle cx="565" cy="393" r="4" fill="#607894"/><circle cx="565" cy="498" r="4" fill="#607894"/><text x="750" y="133" font-size="23" font-weight="700" fill="#f3f7fe">0</text>
+<text x="128" y="505" font-size="23" font-weight="700" fill="#f3f7fe">1</text>
+<path d="M750 157L750 518" stroke="#39516d" stroke-width="1"/><path d="M167 498L820 498" stroke="#39516d" stroke-width="1"/><circle cx="750" cy="183" r="4" fill="#607894"/><circle cx="750" cy="288" r="4" fill="#607894"/><circle cx="750" cy="393" r="4" fill="#607894"/><circle cx="750" cy="498" r="4" fill="#607894"/><path d="M195 183L380 288" stroke="#ff9576" stroke-width="4"/><path d="M-9 -8 L9 0 L-9 8Z" transform="translate(287.5 235.5) rotate(29.577838681261333)" fill="#ff9576"/><path d="M380 288L565 288" stroke="#ff9576" stroke-width="4"/><path d="M-9 -8 L9 0 L-9 8Z" transform="translate(472.5 288) rotate(0)" fill="#ff9576"/><path d="M565 288L565 393" stroke="#ff9576" stroke-width="4"/><path d="M-9 -8 L9 0 L-9 8Z" transform="translate(565 340.5) rotate(90)" fill="#ff9576"/><path d="M565 393L750 393" stroke="#ff9576" stroke-width="4"/><path d="M-9 -8 L9 0 L-9 8Z" transform="translate(657.5 393) rotate(0)" fill="#ff9576"/><path d="M750 393L750 498" stroke="#ff9576" stroke-width="4"/><path d="M-9 -8 L9 0 L-9 8Z" transform="translate(750 445.5) rotate(90)" fill="#ff9576"/><circle cx="195" cy="183" r="14" fill="#11243b"/><circle cx="195" cy="183" r="10" fill="#60e0c3"/><circle cx="380" cy="288" r="14" fill="#11243b"/><circle cx="380" cy="288" r="10" fill="#ff9576"/><circle cx="565" cy="288" r="14" fill="#11243b"/><circle cx="565" cy="288" r="10" fill="#60e0c3"/><circle cx="565" cy="393" r="14" fill="#11243b"/><circle cx="565" cy="393" r="10" fill="#ff9576"/><circle cx="750" cy="393" r="14" fill="#11243b"/><circle cx="750" cy="393" r="10" fill="#ff9576"/><circle cx="750" cy="498" r="14" fill="#11243b"/><circle cx="750" cy="498" r="10" fill="#ff9576"/><text x="256" y="172" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 6</text>
+<text x="380" y="328" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 5</text>
+<text x="565" y="260" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 4, 3</text>
+<text x="505" y="400" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 2</text>
+<text x="750" y="366" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 1</text>
+<text x="690" y="486" font-size="21" font-weight="600" fill="#f3f7fe">ℓ = 0</text>
+<circle cx="160" cy="552" r="8" fill="#60e0c3"/><text x="249" y="559" font-size="19" font-weight="600" fill="#60e0c3">AND = GCD</text>
+<circle cx="394" cy="552" r="8" fill="#ff9576"/><text x="482" y="559" font-size="19" font-weight="600" fill="#ff9576">AND ≠ GCD</text>
+<text x="706" y="559" font-size="18" font-weight="500" fill="#b7c7dd">7 個左端點，6 個狀態</text>
+</svg>
