@@ -252,6 +252,7 @@ nav:
       - "index.md"
   - Review: 
       - Review: "./review/review.md"
+      - Contest Checklist: "./review/contest_checklist.md"
       - Error Prone: "./review/error_prone.md"
       - Stuck Ideas: "./review/stuck.md"
   - Stat:
