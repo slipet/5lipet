@@ -78,3 +78,35 @@ auto fill = [&](int x, int k) {
 **答**　最少操作 $\max\left(\left\lceil \frac{n}{2} \right\rceil, m\right)$ 次。
 
 參考：[LeetCode 貪心題單](https://leetcode.cn/discuss/post/3091107/fen-xiang-gun-ti-dan-tan-xin-ji-ben-tan-k58yb/)
+
+## 維護不變量（Invariant） {#greedy-invariant}
+
+**做完這次選擇後，剩下的部分還有解嗎？**
+
+1. 先寫出剩餘問題有解的條件，確認一開始成立。
+2. 依照貪心策略，分別檢查每種決策做完後，條件是否仍然成立。
+3. 走到終點時，利用這個條件確認構造完成。
+
+**例一：從 $1\sim x$ 選出總和為 $q$ 的子集**
+
+令 $S_x=1+\cdots+x$。可以湊出的整數恰好是 $[0,S_x]$，因此要維持 $0\le q\le S_x$。
+
+* $q\ge x$ 時選 $x$，剩餘需求 $q-x\le S_x-x=S_{x-1}$，且 $q-x\ge 0$。
+* $q<x$ 時跳過 $x$，剩餘需求 $0\le q\le x-1\le S_{x-1}$。
+
+每處理一個數，可用的範圍就縮小一次。最後只剩 $[0,0]$，所以一定能湊完。
+
+Ref. [Biweekly Contest #170 Q3－連續子集和與貪心證明](../contest/leetcode/2026_S4.md#biweekly-contest-170-vp)
+
+**例二：相鄰字母不同，且字典序最小**
+
+以 `AAHIITVVVV` 為例，填完 `AHA` 後，剩下 `IITVVVV`。如果繼續選最小的 `I`，就只剩 `ITVVVV`。兩個其他字母最多只能隔開三個 `V`，所以這一步必須先放 `V`。
+
+每次從小到大試放與上一個字母不同的 $c$。放完後若剩下 $r$ 個字母，要同時滿足：
+
+* 剛放的 $c$ 不能緊接著再放，剩餘次數最多為 $\lfloor r/2\rfloor$。
+* 其他字母可以從下一格開始放，各自剩餘次數最多為 $\lceil r/2\rceil$。
+
+Ref. [CSES－String Reorder](../CSES/Introductory_Problems.md#23-string-reorder)
+
+**字典序最小的證明**　維持有解的條件可以保證構造完成。要證明字典序最小，再比較第一個不同的位置。若每次都選擇能讓後續有解的最小元素，其他合法答案在該位置就不可能更小。
