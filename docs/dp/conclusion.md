@@ -88,6 +88,19 @@
 
 * [3984. 可整除游戏](https://leetcode.cn/problems/divisible-game/description/)
 
+**Biweekly #169 Q3｜貢獻為 0，還是不能延伸？**
+
+寫這題時，我可能把 Maximum Subarray Sum 的「以 `i` 結尾的最大和」跟這題的「以 `i` 結尾的最長非遞減子陣列長度」混在一起了。
+
+用 `[3, 5, 1, 3, 1]` 手推。從 `5` 走到 `1` 時，`f[0]` 還沒用過修改，前一段已經接不上，只能從 `1` 重新開始。
+
+```cpp
+f[0] += (x >= pre0);             // 錯：加 0 仍保留長度 2
+f[0] = x >= pre0 ? f[0] + 1 : 1; // 對：以 1 結尾的長度是 1
+```
+
+`f[1]` 只負責把舊的 `f[0]` 往後傳一輪，空一格給下一輪的 `f[2]` 跨過被修改的元素。`f[2]` 的每個轉移來源也要先判斷能不能接，再計算長度。
+
 ## 利用 f(i - 1) 將前綴最優狀態轉移
 
 * Leetcode [#2320. 统计放置房子的方式数](https://leetcode.cn/problems/count-number-of-ways-to-place-houses/description/)
