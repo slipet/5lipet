@@ -73,7 +73,11 @@ $$
 * **接**：可以從哪些狀態轉移？要滿足什麼條件？
 * **不接**：依照這個狀態的定義，重新開始時該給什麼值？
 
-[Biweekly 169 Q3](https://leetcode.com/contest/biweekly-contest-169/)　接不上時，不能加 `0` 保留舊長度。未修改時從長度 `1` 開始，修改前一個元素時可從長度 `2` 開始。
+??? example "LC 3738 · 替換至多一個元素後的最長非遞減子陣列"
+
+    [題目](https://leetcode.cn/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) · [Biweekly 169 Q3](https://leetcode.com/contest/biweekly-contest-169/)
+
+    接不上時，不能加 `0` 保留舊長度。未修改時從長度 `1` 開始，修改前一個元素時可從長度 `2` 開始。
 
 ??? example "LC 3434 · 子陣列操作後的最大頻率"
 
@@ -87,7 +91,9 @@ $$
     f0 += (x == k);
     ```
 
-* [3984. 可整除游戏](https://leetcode.cn/problems/divisible-game/description/)
+??? example "LC 3984 · 可整除遊戲"
+
+    [題目](https://leetcode.cn/problems/divisible-game/description/)
 
 ## 利用 f(i - 1) 將前綴最優狀態轉移
 
