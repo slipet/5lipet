@@ -121,9 +121,9 @@
 
 * 二分答案，先確認單調性 · [2071. 你可以安排的最多任务数目](https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/)、[3049. 标记所有下标的最早秒数 II](https://leetcode.cn/problems/earliest-second-to-mark-indices-ii/)
 
-### 「個數相等的子區間」
+### 「個數相等 / 數量差 / 超過一半」
 
-* 一種看成 +1、一種看成 -1，找前綴和相同的位置 · [Weekly 497 Q3](../contest/leetcode/2026_S2.md)、[Weekly 471 Q3](../contest/leetcode/2025_S4.md)
+* 將兩類元素映射成 $+1$、$-1$，用前綴和統計數量差 · [正負貢獻轉換](../conclusion/conclusion.md#positive-negative)
 
 ### 「中位數」
 
