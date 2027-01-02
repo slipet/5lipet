@@ -322,6 +322,7 @@ nav:
     - Logic: "./math/logic.md"
   - Conclusion:
     - Conclusion: "./conclusion/conclusion.md"
+    - Prefix Sum: "./conclusion/prefix_sum.md"
     - Circular Problem: "./conclusion/circular.md"
     - Enumerate Skills: "./conclusion/enumerate_skills.md"
   - CSES:
