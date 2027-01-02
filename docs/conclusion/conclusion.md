@@ -399,6 +399,25 @@ public:
 $$L \le n - k \le R \rightarrow n - R \le k \le n - L$$
 
 
+### 正負貢獻轉換（+1 / -1） {#positive-negative}
+
+比較兩類元素的數量時，可以將 $A$ 映射成 $+1$，$B$ 映射成 $-1$。例如奇數與偶數、`0` 與 `1`、`target` 與其他元素。
+
+用前綴和求出區間和，就能得到兩類元素的數量差。
+
+$$
+sum=cnt_A-cnt_B
+$$
+
+| 題目條件 | 轉換 |
+|---|---|
+| 兩類元素個數相等 | $sum=0$ |
+| $A$ 比 $B$ 多 | $sum>0$ |
+| $A$ 比 $B$ 至少多 $k$ 個 | $sum\ge k$ |
+| $A$ 的出現次數超過一半 | $sum>0$ |
+
+Ref. [Weekly 497 Q3](../contest/leetcode/2026_S2.md#weekly-contest-497)、[Weekly 471 Q3](../contest/leetcode/2025_S4.md#weekly-contest-471)、[Biweekly 169 Q4](../contest/leetcode/2027_S1.md#biweekly-contest-169-vp)
+
 ### Grid/網格圖
 
 網格圖的一小結論
